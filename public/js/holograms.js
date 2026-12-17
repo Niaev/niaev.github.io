@@ -1216,7 +1216,7 @@
     return finalizeShape({
       name: 'araucaria',
       label: 'Araucária',
-      summary: 'Iconic Brazilian candelabra pine with a straight columnar trunk and radial whorls of upturned needle tufts.',
+      summary: 'Iconic Brazilian candelabra pine with a straight columnar trunk and radial whorls of upturned needle tufts. Formerly known as pinheiro-de-são-paulo (São Paulo pine).',
       vertices,
       faces,
       edges,
