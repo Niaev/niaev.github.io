@@ -77,6 +77,7 @@ nav a { position: relative; padding-block: 10px }
 nav [aria-current] { color: var(--accent) }
 nav [aria-current]::before { content: "["; position: absolute; left: -.85em }
 nav [aria-current]::after { content: "]"; position: absolute; right: -.85em }
+#menu { display: none }
 
 .hero {
   isolation: isolate;
@@ -245,7 +246,11 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
   :root { --bar: 66px }
   .bar { flex-wrap: wrap; height: auto; min-height: calc(var(--bar) - 1px) }
   .brand { margin-right: auto }
+  #menu:not([hidden]) { display: flex; margin-left: 22px; padding: 10px 0 10px 8px }
   nav { width: 100%; order: 1; justify-content: space-evenly; padding-block: 5px; flex-wrap: wrap }
+  header:has(#menu[hidden]) { position: static }
+  .bar:has(#menu:not([hidden])) nav { position: absolute; top: 100%; left: 0; background: var(--bg); border-bottom: 1px solid var(--line); flex-direction: column; gap: 0; padding-block: 14px }
+  .bar:has(#menu[aria-expanded=false]:not([hidden])) nav { display: none }
   .scene { width: 1100px; right: -16% }
   .bio { max-width: 45vw }
   .scene::after { background: linear-gradient(90deg, #151c22 28%, #151c22db 48%, transparent 66%) }
