@@ -2,19 +2,24 @@
    prize dialog, and /darkness-never-won secret page styles.
    Shares palette, typography, and CRT/VHS tokens from public/css/site.css. */
 
-/* Subtle global completion counter in the main footer */
+/* Subtle global completion counter in the Contact section */
 .mystery-counter {
-  order: 2;
-  flex: 1 0 100%;
-  margin-top: 6px;
-  text-align: center;
-  font: 500 .76rem/1.5 var(--mono);
+  margin-top: 26px;
+  font: 500 .8rem/1.5 var(--mono);
   color: #778a96;
   letter-spacing: .04em;
 }
 .mystery-counter code {
   font: inherit;
   color: var(--accent);
+}
+
+/* Header Back to home link on minimal secondary pages */
+.header-back {
+  min-height: 36px;
+  padding: 0 13px;
+  gap: 8px;
+  font-size: .8rem;
 }
 
 /* Header controls wrapper (keeps unlocked medal snugly to the left of #vhs) */
@@ -478,7 +483,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 .sanctuary-message {
@@ -489,22 +494,25 @@
   text-shadow: 0 0 18px #9ad8ff55;
 }
 .sanctuary-info-btn {
-  width: 28px;
-  height: 28px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  border: 1px solid #6fa3c499;
-  background: #13222ecc;
-  color: var(--accent);
-  font: 500 .84rem/1 var(--mono);
+  border: 1px solid #6fa3c480;
+  background: #13222eb3;
+  color: #9ecce8;
+  font: 500 .68rem/1 var(--mono);
   display: grid;
   place-items: center;
-  transition: border-color .18s ease, background .18s ease, color .18s ease, transform .18s ease;
+  align-self: flex-start;
+  margin-top: 2px;
+  opacity: .85;
+  transition: border-color .18s ease, background .18s ease, color .18s ease, opacity .18s ease;
 }
 .sanctuary-info-btn:hover {
-  border-color: #d6f1ff;
+  border-color: var(--accent);
   background: #1e3b50;
   color: #ffffff;
-  transform: scale(1.08);
+  opacity: 1;
 }
 .sanctuary-info-btn:focus-visible {
   outline: 2px solid #c5ecff;
@@ -563,6 +571,12 @@
   .header-medal:hover {
     animation: icon-glitch .26s steps(2);
   }
+  .sanctuary-info-btn:hover {
+    animation: glitch .26s steps(2);
+  }
+  .sanctuary-info-btn:active {
+    animation: corrupt .16s steps(2);
+  }
   .light-point.is-growing {
     animation: sanctuary-point .8s cubic-bezier(.22, .85, .36, 1) forwards;
   }
@@ -585,6 +599,7 @@
 
 @media (max-width: 740px) {
   .bar-controls { gap: 8px }
+  .header-back { min-height: 32px; padding: 0 10px; font-size: .74rem; gap: 6px; margin-right: 10px }
   .header-medal { width: 36px; height: 36px }
   .ach-toast-host { right: 12px; bottom: 12px }
   .ach-row {
