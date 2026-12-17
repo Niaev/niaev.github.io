@@ -1665,6 +1665,366 @@
     });
   }
 
+  function createTrophyGeometry() {
+    const vertices = [];
+    const faces = [];
+    const edges = [];
+
+    // Stepped pedestal base + engraved front plaque
+    const plinthLow = addBox(vertices, faces, edges, {
+      cx: 0, cy: -0.78, cz: 0,
+      sx: 0.78, sy: 0.14, sz: 0.56,
+      group: 'outer'
+    });
+    addBox(vertices, faces, edges, {
+      cx: 0, cy: -0.64, cz: 0,
+      sx: 0.56, sy: 0.14, sz: 0.42,
+      group: 'outer'
+    });
+    const plaque = addBox(vertices, faces, edges, {
+      cx: 0, cy: -0.78, cz: 0.295,
+      sx: 0.42, sy: 0.08, sz: 0.03,
+      group: 'dot'
+    });
+
+    // Tapered stem & collar
+    addFrustum(vertices, faces, edges, {
+      yBot: -0.57, yTop: -0.34,
+      rBot: 0.18, rTop: 0.09,
+      segments: 6, capBot: false, capTop: false,
+      drawBotRing: true, drawTopRing: true,
+      ribStep: 1, group: 'outer', ribGroup: 'inner'
+    });
+    addFrustum(vertices, faces, edges, {
+      yBot: -0.34, yTop: -0.18,
+      rBot: 0.09, rTop: 0.20,
+      segments: 6, capBot: false, capTop: false,
+      drawBotRing: false, drawTopRing: true,
+      ribStep: 2, group: 'outer', ribGroup: 'inner'
+    });
+
+    // Chalice bowl (lower taper + flared upper rim)
+    addFrustum(vertices, faces, edges, {
+      yBot: -0.18, yTop: 0.26,
+      rBot: 0.20, rTop: 0.46,
+      segments: 8, capBot: true, capTop: false,
+      drawBotRing: false, drawTopRing: true,
+      ribStep: 2, group: 'outer', ribGroup: 'outer'
+    });
+    const cupTop = addFrustum(vertices, faces, edges, {
+      yBot: 0.26, yTop: 0.66,
+      rBot: 0.46, rTop: 0.54,
+      segments: 8, capBot: false, capTop: true,
+      drawBotRing: false, drawTopRing: true,
+      ribStep: 2, group: 'outer', ribGroup: 'outer'
+    });
+
+    // Floating holographic star diamond nested in the cup mouth
+    const core = addBox(vertices, faces, edges, {
+      cx: 0, cy: 0.56, cz: 0,
+      sx: 0.20, sy: 0.20, sz: 0.20,
+      rx: Math.PI / 4, rz: Math.PI / 4,
+      group: 'dot'
+    });
+
+    // Symmetrical left & right chalice ear handles
+    const handlePairs = [
+      [[0.48, 0.54, 0], [0.76, 0.48, 0], 0.055, 0.048],
+      [[0.76, 0.48, 0], [0.72, 0.16, 0], 0.048, 0.045],
+      [[0.72, 0.16, 0], [0.36, 0.04, 0], 0.045, 0.050]
+    ];
+    for (const side of [1, -1]) {
+      for (const [p0, p1, r0, r1] of handlePairs) {
+        addLimb(
+          vertices, faces, edges,
+          [p0[0] * side, p0[1], p0[2]],
+          [p1[0] * side, p1[1], p1[2]],
+          r0, r1, 'outer'
+        );
+      }
+    }
+
+    return finalizeShape({
+      name: 'trophy',
+      label: 'Achievement Trophy',
+      summary: 'Holographic chalice commemorating an uncovered secret.',
+      vertices,
+      faces,
+      edges,
+      nodes: [
+        plinthLow, plinthLow + 1,
+        plaque + 2,
+        cupTop.top(0), cupTop.top(2), cupTop.top(4), cupTop.top(6),
+        core + 2
+      ],
+      baseY: -0.98,
+      baseRadius: 0.72,
+      defaultAngles: { rx: 0.24, ry: 0.44, rz: 0.03 }
+    });
+  }
+
+  function createCrucifixGeometry() {
+    const vertices = [];
+    const faces = [];
+    const edges = [];
+
+    // Latin cross beams (tall vertical stipes, raised horizontal patibulum)
+    const stipes = addBox(vertices, faces, edges, {
+      cx: 0, cy: -0.02, cz: -0.02,
+      sx: 0.21, sy: 2.12, sz: 0.14,
+      group: 'outer'
+    });
+    const patibulum = addBox(vertices, faces, edges, {
+      cx: 0, cy: 0.48, cz: -0.02,
+      sx: 1.38, sy: 0.19, sz: 0.14,
+      group: 'outer'
+    });
+
+    // Titulus (INRI) plaque above the head & suppedaneum footrest
+    addBox(vertices, faces, edges, {
+      cx: 0, cy: 0.84, cz: 0.07,
+      sx: 0.30, sy: 0.12, sz: 0.04,
+      group: 'inner'
+    });
+    addBox(vertices, faces, edges, {
+      cx: 0, cy: -0.60, cz: 0.09,
+      sx: 0.20, sy: 0.06, sz: 0.12,
+      group: 'inner'
+    });
+
+    // Corpus of Jesus on the front (+Z) face of the cross
+    // Head (sculpted two-tier faceted form, gently inclined)
+    addFrustum(vertices, faces, edges, {
+      cx: 0.02, cz: 0.12,
+      yBot: 0.54, yTop: 0.62,
+      rBot: 0.068, rTop: 0.092,
+      segments: 6, capBot: true, capTop: false,
+      drawBotRing: true, drawTopRing: true,
+      ribStep: 2, group: 'dot', ribGroup: 'dot'
+    });
+    const headTop = addFrustum(vertices, faces, edges, {
+      cx: 0.02, cz: 0.12,
+      yBot: 0.62, yTop: 0.72,
+      rBot: 0.092, rTop: 0.066,
+      segments: 6, capBot: false, capTop: true,
+      drawBotRing: false, drawTopRing: true,
+      ribStep: 2, group: 'dot', ribGroup: 'dot'
+    });
+
+    // Radiant nimbus / crown ring framing the head
+    const haloBase = vertices.length;
+    const haloSegments = 10;
+    const haloRadius = 0.21;
+    for (let i = 0; i < haloSegments; i++) {
+      const theta = (i / haloSegments) * Math.PI * 2;
+      vertices.push([
+        0.01 + Math.cos(theta) * haloRadius,
+        0.63 + Math.sin(theta) * haloRadius,
+        0.06
+      ]);
+    }
+    for (let i = 0; i < haloSegments; i++) {
+      edges.push({ a: haloBase + i, b: haloBase + ((i + 1) % haloSegments), group: 'dot' });
+    }
+
+    // Neck & sculpted upper torso (ribcage)
+    addLimb(vertices, faces, edges, [0.01, 0.55, 0.11], [0, 0.47, 0.11], 0.044, 0.054, 'dot');
+    addFrustum(vertices, faces, edges, {
+      cx: 0, cz: 0.11,
+      yBot: 0.16, yTop: 0.47,
+      rBot: 0.095, rTop: 0.145,
+      segments: 6, capBot: false, capTop: true,
+      drawBotRing: true, drawTopRing: true,
+      ribStep: 2, group: 'dot', ribGroup: 'inner'
+    });
+
+    // Waist & draped perizonium (loincloth)
+    addFrustum(vertices, faces, edges, {
+      cx: 0, cz: 0.11,
+      yBot: -0.08, yTop: 0.16,
+      rBot: 0.125, rTop: 0.095,
+      segments: 6, capBot: true, capTop: false,
+      drawBotRing: true, drawTopRing: false,
+      ribStep: 2, group: 'outer', ribGroup: 'inner'
+    });
+    addBox(vertices, faces, edges, {
+      cx: 0.07, cy: -0.05, cz: 0.15,
+      sx: 0.09, sy: 0.17, sz: 0.055,
+      rz: -0.22,
+      group: 'inner'
+    });
+
+    // Outstretched arms along the patibulum to nailed palms
+    addLimb(vertices, faces, edges, [-0.13, 0.43, 0.11], [-0.36, 0.45, 0.10], 0.052, 0.044, 'dot');
+    addLimb(vertices, faces, edges, [-0.36, 0.45, 0.10], [-0.57, 0.48, 0.08], 0.044, 0.036, 'dot', { capTop: true });
+    const leftHand = addBox(vertices, faces, edges, {
+      cx: -0.60, cy: 0.48, cz: 0.08,
+      sx: 0.08, sy: 0.07, sz: 0.05,
+      group: 'dot'
+    });
+
+    addLimb(vertices, faces, edges, [0.13, 0.43, 0.11], [0.36, 0.45, 0.10], 0.052, 0.044, 'dot');
+    addLimb(vertices, faces, edges, [0.36, 0.45, 0.10], [0.57, 0.48, 0.08], 0.044, 0.036, 'dot', { capTop: true });
+    const rightHand = addBox(vertices, faces, edges, {
+      cx: 0.60, cy: 0.48, cz: 0.08,
+      sx: 0.08, sy: 0.07, sz: 0.05,
+      group: 'dot'
+    });
+
+    // Legs & crossed feet at the suppedaneum
+    addLimb(vertices, faces, edges, [-0.055, -0.06, 0.11], [-0.048, -0.32, 0.155], 0.055, 0.045, 'dot');
+    addLimb(vertices, faces, edges, [0.055, -0.06, 0.11], [0.048, -0.32, 0.155], 0.055, 0.045, 'dot');
+    addLimb(vertices, faces, edges, [-0.048, -0.32, 0.155], [-0.018, -0.56, 0.11], 0.044, 0.033, 'dot', { capTop: true });
+    addLimb(vertices, faces, edges, [0.048, -0.32, 0.155], [0.018, -0.56, 0.11], 0.044, 0.033, 'dot', { capTop: true });
+    const feet = addBox(vertices, faces, edges, {
+      cx: 0, cy: -0.56, cz: 0.12,
+      sx: 0.09, sy: 0.07, sz: 0.09,
+      group: 'dot'
+    });
+
+    return finalizeShape({
+      name: 'crucifix',
+      label: 'Latin Crucifix',
+      summary: 'He died for our sins.',
+      vertices,
+      faces,
+      edges,
+      nodes: [
+        stipes + 2, stipes + 3,
+        patibulum, patibulum + 1,
+        headTop.top(0),
+        leftHand + 2, rightHand + 2,
+        feet + 2
+      ],
+      baseY: -1.16,
+      baseRadius: 0.72,
+      defaultAngles: { rx: 0.12, ry: -0.22, rz: 0 }
+    });
+  }
+
+  function createMedalGeometry() {
+    const vertices = [];
+    const faces = [];
+    const edges = [];
+
+    const segments = 12;
+    const cy = -0.18;
+    const rOuter = 0.56;
+    const rRim = 0.44;
+    const halfT = 0.085;
+
+    const frontBase = vertices.length;
+    for (let i = 0; i < segments; i++) {
+      const theta = (i / segments) * Math.PI * 2;
+      vertices.push([Math.cos(theta) * rOuter, cy + Math.sin(theta) * rOuter, halfT]);
+    }
+    const backBase = vertices.length;
+    for (let i = 0; i < segments; i++) {
+      const theta = (i / segments) * Math.PI * 2;
+      vertices.push([Math.cos(theta) * rOuter, cy + Math.sin(theta) * rOuter, -halfT]);
+    }
+
+    const f = i => frontBase + (i % segments);
+    const b = i => backBase + (i % segments);
+
+    // Front (+Z) and back (-Z) medallion disc faces
+    faces.push({
+      indices: Array.from({ length: segments }, (_, i) => f(i)),
+      group: 'outer'
+    });
+    faces.push({
+      indices: Array.from({ length: segments }, (_, i) => b((segments - i) % segments)),
+      group: 'outer'
+    });
+
+    // Cylindrical milled edge
+    for (let i = 0; i < segments; i++) {
+      const next = (i + 1) % segments;
+      faces.push({ indices: [f(i), b(i), b(next), f(next)], group: 'outer' });
+      edges.push({ a: f(i), b: f(next), group: 'outer' });
+      edges.push({ a: b(i), b: b(next), group: 'outer' });
+      edges.push({ a: f(i), b: b(i), group: i % 2 === 0 ? 'outer' : 'inner' });
+    }
+
+    // Inner recessed bezel rings on front and back
+    const frontRim = vertices.length;
+    for (let i = 0; i < segments; i++) {
+      const theta = (i / segments) * Math.PI * 2;
+      vertices.push([Math.cos(theta) * rRim, cy + Math.sin(theta) * rRim, halfT + 0.014]);
+    }
+    const backRim = vertices.length;
+    for (let i = 0; i < segments; i++) {
+      const theta = (i / segments) * Math.PI * 2;
+      vertices.push([Math.cos(theta) * rRim, cy + Math.sin(theta) * rRim, -(halfT + 0.014)]);
+    }
+    for (let i = 0; i < segments; i++) {
+      const next = (i + 1) % segments;
+      edges.push({ a: frontRim + i, b: frontRim + next, group: 'inner' });
+      edges.push({ a: backRim + i, b: backRim + next, group: 'inner' });
+    }
+
+    // Raised 5-point star crest on both obverse (+Z) and reverse (-Z)
+    const starTips = [];
+    for (const side of [1, -1]) {
+      const zStar = side * (halfT + 0.025);
+      addBox(vertices, faces, edges, {
+        cx: 0, cy, cz: zStar,
+        sx: 0.14, sy: 0.14, sz: 0.04,
+        rz: Math.PI / 4,
+        group: 'dot'
+      });
+      for (let k = 0; k < 5; k++) {
+        const theta = Math.PI / 2 + (k / 5) * Math.PI * 2;
+        const tipX = Math.cos(theta) * 0.35;
+        const tipY = cy + Math.sin(theta) * 0.35;
+        const limbBase = addLimb(
+          vertices, faces, edges,
+          [0, cy, zStar],
+          [tipX, tipY, zStar],
+          0.068, 0.014, 'dot', { capTop: true }
+        );
+        if (side === 1) starTips.push(limbBase + 4);
+      }
+    }
+
+    // Suspension clasp bar, V-ribbon drape, and top pin bar
+    addBox(vertices, faces, edges, {
+      cx: 0, cy: 0.44, cz: 0,
+      sx: 0.40, sy: 0.08, sz: 0.11,
+      group: 'outer'
+    });
+    addBox(vertices, faces, edges, {
+      cx: -0.15, cy: 0.69, cz: 0,
+      sx: 0.21, sy: 0.44, sz: 0.05,
+      rz: 0.24,
+      group: 'inner'
+    });
+    addBox(vertices, faces, edges, {
+      cx: 0.15, cy: 0.69, cz: 0,
+      sx: 0.21, sy: 0.44, sz: 0.05,
+      rz: -0.24,
+      group: 'inner'
+    });
+    const topBar = addBox(vertices, faces, edges, {
+      cx: 0, cy: 0.91, cz: 0,
+      sx: 0.62, sy: 0.08, sz: 0.09,
+      group: 'outer'
+    });
+
+    return finalizeShape({
+      name: 'medal',
+      label: 'Completion Medal',
+      summary: 'Awarded for uncovering every secret hidden across niaev.github.io.',
+      vertices,
+      faces,
+      edges,
+      nodes: [f(0), f(3), f(6), f(9), topBar + 2, topBar + 3, ...starTips],
+      baseY: -0.96,
+      baseRadius: 0.70,
+      defaultAngles: { rx: 0.20, ry: 0.42, rz: 0.03 }
+    });
+  }
+
   const SHAPES = {
     cube: createCubeGeometry(),
     pyramid: createPyramidGeometry(),
@@ -1683,7 +2043,10 @@
     araucaria: createAraucariaGeometry(),
     coin: createCoinGeometry(),
     parish: createParishGeometry(),
-    'zombie-hand': createZombieHandGeometry()
+    'zombie-hand': createZombieHandGeometry(),
+    trophy: createTrophyGeometry(),
+    crucifix: createCrucifixGeometry(),
+    medal: createMedalGeometry()
   };
 
   // Hidden preview-dialog secrets unlocked by pinging specific upcoming "?" holograms
@@ -1719,6 +2082,64 @@
   }
 
   function resolvePalette(tone) {
+    if (tone === 'off') {
+      return {
+        faceFill: [56, 70, 80],
+        innerFill: [44, 56, 64],
+        frontEdge: 'rgba(112, 130, 144, 0.44)',
+        frontGlowWide: 'rgba(60, 76, 88, 0.04)',
+        frontGlowMid: 'rgba(72, 88, 100, 0.06)',
+        backEdge: 'rgba(66, 80, 92, 0.22)',
+        innerEdge: 'rgba(84, 100, 112, 0.26)',
+        dotEdge: 'rgba(116, 134, 148, 0.36)',
+        dotGlowWide: 'rgba(60, 76, 88, 0.04)',
+        nodeColor: 'rgba(114, 132, 146, 0.30)',
+        scanline: 'rgba(90, 108, 120, 0.04)',
+        sweep: 'rgba(100, 120, 134, 0)',
+        baseRing: 'rgba(80, 96, 108, 0.16)',
+        pulseRing: 'rgba(100, 120, 134, 0.25)',
+        unlit: true
+      };
+    }
+
+    if (tone === 'gold') {
+      return {
+        faceFill: [244, 206, 126],
+        innerFill: [255, 228, 168],
+        frontEdge: '#fff4d6',
+        frontGlowWide: 'rgba(255, 198, 92, 0.24)',
+        frontGlowMid: 'rgba(255, 214, 126, 0.36)',
+        backEdge: 'rgba(208, 164, 86, 0.38)',
+        innerEdge: 'rgba(244, 198, 112, 0.62)',
+        dotEdge: '#fffaf0',
+        dotGlowWide: 'rgba(255, 218, 134, 0.34)',
+        nodeColor: '#fff6de',
+        scanline: 'rgba(255, 232, 178, 0.14)',
+        sweep: 'rgba(255, 242, 204, 0.34)',
+        baseRing: 'rgba(244, 198, 112, 0.34)',
+        pulseRing: 'rgba(255, 222, 144, 0.85)'
+      };
+    }
+
+    if (tone === 'radiant') {
+      return {
+        faceFill: [204, 236, 255],
+        innerFill: [232, 246, 255],
+        frontEdge: '#ffffff',
+        frontGlowWide: 'rgba(168, 224, 255, 0.28)',
+        frontGlowMid: 'rgba(210, 242, 255, 0.44)',
+        backEdge: 'rgba(146, 206, 242, 0.42)',
+        innerEdge: 'rgba(196, 234, 255, 0.66)',
+        dotEdge: '#ffffff',
+        dotGlowWide: 'rgba(220, 246, 255, 0.42)',
+        nodeColor: '#ffffff',
+        scanline: 'rgba(224, 246, 255, 0.12)',
+        sweep: 'rgba(255, 255, 255, 0.36)',
+        baseRing: 'rgba(184, 230, 255, 0.34)',
+        pulseRing: 'rgba(232, 248, 255, 0.90)'
+      };
+    }
+
     if (tone === 'beacon') {
       return {
         faceFill: [148, 214, 250],
@@ -1799,9 +2220,10 @@
     } = state;
 
     const palette = resolvePalette(tone);
+    const unlit = Boolean(palette.unlit);
     const minDim = Math.min(width, height);
     const compact = minDim <= 90;
-    const bob = reducedMotion ? 0 : Math.sin(time * 2.1) * 0.04;
+    const bob = (reducedMotion || unlit) ? 0 : Math.sin(time * 2.1) * 0.04;
 
     ctx.clearRect(0, 0, width, height);
     ctx.save();
@@ -1926,7 +2348,8 @@
       const baseAlpha = isInner
         ? (front ? 0.10 : 0.04)
         : (front ? 0.11 + fresnel * 0.13 : 0.045 + fresnel * 0.05);
-      const alpha = Math.min(0.45, baseAlpha + hoverBoost + pulseBoost + (isDot && front ? 0.08 : 0));
+      const unlitScale = unlit ? 0.42 : 1;
+      const alpha = Math.min(0.45, (baseAlpha + (unlit ? 0 : hoverBoost + pulseBoost) + (isDot && front ? 0.08 : 0)) * unlitScale);
       const rgb = isInner ? palette.innerFill : palette.faceFill;
       const ids = face.indices;
 
@@ -1973,7 +2396,7 @@
           }
         }
 
-        if (!reducedMotion) {
+        if (!reducedMotion && !unlit) {
           const sweepProgress = (time * 0.38) % 1;
           const sweepY = by + bh * (1.15 - sweepProgress * 1.3);
           const bandH = Math.max(8, bh * 0.14);
@@ -2048,7 +2471,7 @@
     ctx.setLineDash([]);
 
     // Pass C: CRT chromatic split when VHS is enabled
-    if (vhs && (frontOuterList.length || frontDotList.length)) {
+    if (vhs && !unlit && (frontOuterList.length || frontDotList.length)) {
       const split = compact ? 1.15 : 1.7;
       ctx.lineWidth = Math.max(1, baseStroke * 0.85);
       ctx.strokeStyle = 'rgba(66, 219, 255, 0.42)';
@@ -2155,9 +2578,11 @@
     function shouldTickController(c, openDialog) {
       if (!c.inView || document.hidden) return false;
       if (c.canvas.offsetWidth === 0 || c.canvas.offsetHeight === 0) return false;
+      if (c.isStatic()) return false;
       if (openDialog) {
-        // Pause all background holograms while any modal dialog is open
-        if (!openDialog.contains(c.canvas)) return false;
+        // Pause background holograms while any modal dialog is open,
+        // except canvases inside the open dialog or explicitly marked always-active (e.g. toast).
+        if (!openDialog.contains(c.canvas) && !c.alwaysActive) return false;
       } else if (c.dialog) {
         return false;
       }
@@ -2226,10 +2651,14 @@
     vhsObserver.observe(root, { attributes: true, attributeFilter: ['data-vhs'] });
 
     // Watch all dialogs' `open` attribute so opening any cipher or inspect dialog pauses background canvases
+    const observedDialogs = new WeakSet();
     const dialogObserver = new MutationObserver(() => sync());
-    document.querySelectorAll('dialog').forEach(dlg => {
+    const observeDialog = dlg => {
+      if (!dlg || observedDialogs.has(dlg)) return;
+      observedDialogs.add(dlg);
       dialogObserver.observe(dlg, { attributes: true, attributeFilter: ['open'] });
-    });
+    };
+    document.querySelectorAll('dialog').forEach(observeDialog);
 
     // Watch hero channel switches (.countryside) so channel-bound corner holograms wake/pause immediately
     const sceneEl = document.querySelector('.scene');
@@ -2250,7 +2679,14 @@
       register(controller) {
         controllers.add(controller);
         byCanvas.set(controller.canvas, controller);
+        if (controller.dialog) observeDialog(controller.dialog);
         intersectionObserver.observe(controller.canvas);
+        sync();
+      },
+      unregister(controller) {
+        controllers.delete(controller);
+        byCanvas.delete(controller.canvas);
+        intersectionObserver.unobserve(controller.canvas);
         sync();
       },
       sync
@@ -2264,7 +2700,8 @@
     if (!ctx) return null;
 
     const root = document.documentElement;
-    const dialog = canvas.closest('dialog');
+    const alwaysActive = canvas.dataset.holoAlwaysActive === 'true';
+    const dialog = alwaysActive ? null : canvas.closest('dialog');
     const interactive = canvas.dataset.interactive === 'drag';
     const showBase = canvas.dataset.base !== 'off';
     const fovScale = Number(canvas.dataset.scale) || DEFAULT_FOV_SCALE;
@@ -2279,6 +2716,7 @@
     const baseSpeed = Number(canvas.dataset.speed) || DEFAULT_SPIN_SPEED;
     let globalSpeedMultiplier = 1;
     let forcedReducedMotion = false;
+    let staticPose = canvas.dataset.static === 'true' || canvas.dataset.tone === 'off';
     let tone = canvas.dataset.tone || root.dataset.holoTone || 'ice';
     let spinBoost = 0;
     let hovered = false;
@@ -2291,10 +2729,14 @@
     const controller = {
       canvas,
       dialog,
+      alwaysActive,
       inView: true,
       pulse: 0,
       dragging: false,
       get shape() { return shapeName; },
+      isStatic() {
+        return staticPose;
+      },
       isReducedMotion() {
         return forcedReducedMotion || motionQuery.matches;
       },
@@ -2395,7 +2837,14 @@
       },
       setTone(nextTone) {
         tone = nextTone || 'ice';
+        staticPose = canvas.dataset.static === 'true' || tone === 'off';
         controller.draw();
+        scheduler.sync();
+      },
+      setStatic(flag) {
+        staticPose = Boolean(flag);
+        controller.draw();
+        scheduler.sync();
       },
       setSpeedMultiplier(multiplier) {
         globalSpeedMultiplier = multiplier;
@@ -2454,9 +2903,16 @@
       canvas.addEventListener('pointercancel', stopDrag);
     }
 
+    let resizeObserver = null;
     if (typeof ResizeObserver !== 'undefined') {
-      new ResizeObserver(() => controller.resize()).observe(canvas);
+      resizeObserver = new ResizeObserver(() => controller.resize());
+      resizeObserver.observe(canvas);
     }
+
+    controller.destroy = () => {
+      resizeObserver?.disconnect();
+      scheduler.unregister(controller);
+    };
 
     controller.resize();
     scheduler.register(controller);
@@ -2520,6 +2976,9 @@
         dialog.classList.add('holo-secret-revealed');
         controller.triggerPulse();
         controller.triggerGlitch(0.22);
+        document.dispatchEvent(new CustomEvent('niaev:holo-secret', {
+          detail: { secretKey, shape: secret.shape }
+        }));
       };
 
       if (controller.isReducedMotion()) {
@@ -2554,13 +3013,14 @@
       transitionTimers.push(swapTimer, finishTimer);
     }
 
-    function openInspect({ shape = 'cube', context = '', title = '', summary = '', secret = '' } = {}) {
+    function openInspect({ shape = 'cube', context = '', title = '', summary = '', secret = '', tone = '' } = {}) {
       clearTransition();
       dialog.classList.remove('holo-secret-revealed');
       activeSecretKey = (secret && UPCOMING_SECRETS[secret]) ? secret : '';
       activeSecretRevealed = false;
 
-      applyDialogContent({ shape, context, title, summary });
+      const geom = applyDialogContent({ shape, context, title, summary });
+      controller.setTone(tone || document.documentElement.dataset.holoTone || 'ice');
       if (!dialog.open) {
         dialog.showModal();
       }
@@ -2568,6 +3028,9 @@
       controller.resize();
       controller.triggerPulse();
       controller.syncLoop();
+      document.dispatchEvent(new CustomEvent('niaev:holo-inspect', {
+        detail: { shape: geom.name, context, secret: activeSecretKey }
+      }));
     }
 
     pingBtn?.addEventListener('click', () => {
@@ -2598,23 +3061,23 @@
       controller.syncLoop();
     });
 
-    const triggers = [...document.querySelectorAll('[data-holo-inspect]')];
-    triggers.forEach(trigger => {
-      trigger.addEventListener('click', event => {
-        event.preventDefault();
-        event.stopPropagation();
+    document.addEventListener('click', event => {
+      const trigger = event.target?.closest?.('[data-holo-inspect]');
+      if (!trigger || trigger.disabled || trigger.getAttribute('aria-disabled') === 'true') return;
+      event.preventDefault();
+      event.stopPropagation();
 
-        const innerCanvas = trigger.querySelector('canvas[data-hologram]');
-        const shape = trigger.dataset.holoInspect || innerCanvas?.dataset.hologram || 'cube';
-        if (innerCanvas) api.pulseCanvas(innerCanvas);
+      const innerCanvas = trigger.querySelector('canvas[data-hologram]');
+      const shape = trigger.dataset.holoInspect || innerCanvas?.dataset.hologram || 'cube';
+      if (innerCanvas) api.pulseCanvas(innerCanvas);
 
-        openInspect({
-          shape,
-          context: trigger.dataset.holoContext || '',
-          title: trigger.dataset.holoTitle || '',
-          summary: trigger.dataset.holoSummary || '',
-          secret: trigger.dataset.holoSecret || ''
-        });
+      openInspect({
+        shape,
+        context: trigger.dataset.holoContext || '',
+        title: trigger.dataset.holoTitle || '',
+        summary: trigger.dataset.holoSummary || '',
+        secret: trigger.dataset.holoSecret || '',
+        tone: trigger.dataset.holoTone || ''
       });
     });
 
@@ -2632,8 +3095,32 @@
     const api = {
       controllers,
       openInspect: null,
+      registerCanvas(canvas, options = {}) {
+        if (!canvas) return null;
+        const existing = controllers.find(c => c.canvas === canvas);
+        if (existing) {
+          existing.resize();
+          scheduler.sync();
+          return existing;
+        }
+        const ctrl = createHologramController(canvas, scheduler, motionQuery, options);
+        if (ctrl) controllers.push(ctrl);
+        return ctrl;
+      },
+      unregisterCanvas(canvas) {
+        const idx = controllers.findIndex(c => c.canvas === canvas);
+        if (idx === -1) return;
+        const [ctrl] = controllers.splice(idx, 1);
+        ctrl.destroy?.();
+      },
+      syncAll() {
+        scheduler.sync();
+      },
       setTone(tone) {
-        controllers.forEach(c => c.setTone(tone));
+        controllers.forEach(c => {
+          if (c.canvas.dataset.tone) return;
+          c.setTone(tone);
+        });
       },
       setSpeedMultiplier(multiplier) {
         controllers.forEach(c => c.setSpeedMultiplier(multiplier));
