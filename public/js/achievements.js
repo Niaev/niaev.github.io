@@ -266,6 +266,92 @@
     return `mailto:${PRIZE_CONTACT_EMAIL}?${params.toString().replace(/\+/g, '%20')}`;
   }
 
+  const TOAST_FADE_MS = 240;
+
+  function createToastStackController({
+    durationMs = TOAST_DURATION_MS,
+    fadeOutMs = TOAST_FADE_MS,
+    schedule = setTimeout,
+    cancel = clearTimeout,
+    now = Date.now,
+    onMount = () => {},
+    onStartFade = () => {},
+    onRemove = () => {}
+  } = {}) {
+    const stack = [];
+    let headDismissing = false;
+
+    function startHeadCountdown() {
+      const head = stack[0];
+      if (!head || headDismissing || head.paused || head.timerId) return;
+      head.startedAt = now();
+      head.timerId = schedule(() => {
+        head.timerId = 0;
+        dismissHead();
+      }, head.remainingMs);
+    }
+
+    function dismissHead() {
+      const head = stack[0];
+      if (!head || headDismissing) return;
+      headDismissing = true;
+      if (head.timerId) {
+        cancel(head.timerId);
+        head.timerId = 0;
+      }
+      onStartFade(head);
+      schedule(() => {
+        const idx = stack.indexOf(head);
+        if (idx !== -1) stack.splice(idx, 1);
+        headDismissing = false;
+        onRemove(head);
+        startHeadCountdown();
+      }, fadeOutMs);
+    }
+
+    function add(item) {
+      const record = {
+        item,
+        timerId: 0,
+        remainingMs: durationMs,
+        startedAt: 0,
+        paused: false
+      };
+      stack.push(record);
+      onMount(record);
+      if (stack.length === 1 && !headDismissing) {
+        startHeadCountdown();
+      }
+      return record;
+    }
+
+    function pause(record) {
+      if (!record || record.paused) return;
+      record.paused = true;
+      if (record.timerId) {
+        cancel(record.timerId);
+        record.timerId = 0;
+        record.remainingMs = Math.max(400, record.remainingMs - (now() - record.startedAt));
+      }
+    }
+
+    function resume(record) {
+      if (!record || !record.paused) return;
+      record.paused = false;
+      if (stack[0] === record && !headDismissing) {
+        startHeadCountdown();
+      }
+    }
+
+    return {
+      add,
+      pause,
+      resume,
+      getActiveCount: () => stack.length,
+      getStack: () => stack.slice()
+    };
+  }
+
   // Runtime DOM controller
   function initBrowserRuntime() {
     const scriptEl = document.currentScript || document.querySelector('script[src*="achievements.js"]');
@@ -274,8 +360,6 @@
     const storage = window.localStorage;
 
     let state = readState(storage);
-    const toastQueue = [];
-    let activeToast = null;
     let toastHost = null;
 
     function getPath(relativeDir) {
@@ -288,114 +372,87 @@
         toastHost = document.createElement('div');
         toastHost.className = 'ach-toast-host';
         toastHost.setAttribute('aria-live', 'polite');
-        toastHost.setAttribute('aria-atomic', 'true');
+        toastHost.setAttribute('aria-atomic', 'false');
       }
       if (toastHost.parentElement !== mountParent) {
         mountParent.appendChild(toastHost);
-        if (activeToast?.canvas) {
+        if (toastStack.getActiveCount() > 0) {
           window.NiaevHolograms?.syncAll?.();
         }
       }
       return toastHost;
     }
 
-    function dismissActiveToast() {
-      if (!activeToast) return;
-      const current = activeToast;
-      activeToast = null;
-      clearTimeout(current.timerId);
-      current.el.classList.remove('is-visible');
-      current.el.classList.add('is-leaving');
-      setTimeout(() => {
-        window.NiaevHolograms?.unregisterCanvas?.(current.canvas);
-        current.el.remove();
-        pumpToastQueue();
-      }, 240);
-    }
+    const toastStack = createToastStackController({
+      durationMs: TOAST_DURATION_MS,
+      fadeOutMs: TOAST_FADE_MS,
+      onMount(record) {
+        const achievement = record.item;
+        const host = ensureToastHost();
 
-    function pumpToastQueue() {
-      if (activeToast || !toastQueue.length) return;
-      const achievement = toastQueue.shift();
-      const host = ensureToastHost();
+        const toast = document.createElement('div');
+        toast.className = 'ach-toast';
+        toast.setAttribute('role', 'status');
 
-      const toast = document.createElement('div');
-      toast.className = 'ach-toast';
-      toast.setAttribute('role', 'status');
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'ach-toast-icon';
+        iconWrap.setAttribute('aria-hidden', 'true');
 
-      const iconWrap = document.createElement('div');
-      iconWrap.className = 'ach-toast-icon';
-      iconWrap.setAttribute('aria-hidden', 'true');
+        const canvas = document.createElement('canvas');
+        canvas.className = 'holo-canvas';
+        canvas.dataset.hologram = 'trophy';
+        canvas.dataset.base = 'off';
+        canvas.dataset.scale = '1.85';
+        canvas.dataset.holoAlwaysActive = 'true';
+        canvas.width = 52;
+        canvas.height = 52;
+        iconWrap.appendChild(canvas);
 
-      const canvas = document.createElement('canvas');
-      canvas.className = 'holo-canvas';
-      canvas.dataset.hologram = 'trophy';
-      canvas.dataset.base = 'off';
-      canvas.dataset.scale = '1.85';
-      canvas.dataset.holoAlwaysActive = 'true';
-      canvas.width = 52;
-      canvas.height = 52;
-      iconWrap.appendChild(canvas);
+        const body = document.createElement('div');
+        body.className = 'ach-toast-body';
 
-      const body = document.createElement('div');
-      body.className = 'ach-toast-body';
+        const titleEl = document.createElement('p');
+        titleEl.className = 'ach-toast-title';
+        titleEl.textContent = achievement.title;
 
-      const titleEl = document.createElement('p');
-      titleEl.className = 'ach-toast-title';
-      titleEl.textContent = achievement.title;
+        const linkEl = document.createElement('a');
+        linkEl.className = 'ach-toast-link';
+        linkEl.href = getPath('achievements/');
+        linkEl.target = '_blank';
+        linkEl.rel = 'noopener noreferrer';
+        linkEl.textContent = 'Achievements →';
 
-      const linkEl = document.createElement('a');
-      linkEl.className = 'ach-toast-link';
-      linkEl.href = getPath('achievements/');
-      linkEl.textContent = 'Achievements →';
+        body.append(titleEl, linkEl);
+        toast.append(iconWrap, body);
+        host.appendChild(toast);
 
-      body.append(titleEl, linkEl);
-      toast.append(iconWrap, body);
-      host.appendChild(toast);
+        record.el = toast;
+        record.canvas = canvas;
 
-      window.NiaevHolograms?.registerCanvas?.(canvas);
+        window.NiaevHolograms?.registerCanvas?.(canvas);
 
-      const record = {
-        el: toast,
-        canvas,
-        timerId: 0,
-        remainingMs: TOAST_DURATION_MS,
-        startedAt: Date.now()
-      };
-      activeToast = record;
+        toast.addEventListener('pointerenter', () => toastStack.pause(record));
+        toast.addEventListener('pointerleave', () => toastStack.resume(record));
+        toast.addEventListener('focusin', () => toastStack.pause(record));
+        toast.addEventListener('focusout', () => toastStack.resume(record));
 
-      const scheduleDismiss = delay => {
-        clearTimeout(record.timerId);
-        record.startedAt = Date.now();
-        record.remainingMs = delay;
-        record.timerId = setTimeout(dismissActiveToast, delay);
-      };
-
-      const pauseDismiss = () => {
-        if (activeToast !== record) return;
-        clearTimeout(record.timerId);
-        record.remainingMs = Math.max(400, record.remainingMs - (Date.now() - record.startedAt));
-      };
-
-      const resumeDismiss = () => {
-        if (activeToast !== record) return;
-        scheduleDismiss(record.remainingMs);
-      };
-
-      toast.addEventListener('pointerenter', pauseDismiss);
-      toast.addEventListener('pointerleave', resumeDismiss);
-      toast.addEventListener('focusin', pauseDismiss);
-      toast.addEventListener('focusout', resumeDismiss);
-
-      requestAnimationFrame(() => {
-        toast.classList.add('is-visible');
-      });
-      scheduleDismiss(TOAST_DURATION_MS);
-    }
+        requestAnimationFrame(() => {
+          toast.classList.add('is-visible');
+        });
+      },
+      onStartFade(record) {
+        record.el?.classList.remove('is-visible');
+        record.el?.classList.add('is-leaving');
+      },
+      onRemove(record) {
+        window.NiaevHolograms?.unregisterCanvas?.(record.canvas);
+        record.el?.remove();
+      }
+    });
 
     function enqueueToast(achievement) {
       if (!achievement) return;
-      toastQueue.push(achievement);
-      pumpToastQueue();
+      toastStack.add(achievement);
     }
 
     function syncHeaderMedal() {
@@ -638,7 +695,7 @@
 
     // Keep toast host above open <dialog> elements and move back to body on close.
     const dialogObserver = new MutationObserver(() => {
-      if (toastHost && activeToast) ensureToastHost();
+      if (toastHost && toastStack.getActiveCount() > 0) ensureToastHost();
     });
     const observeAllDialogs = () => {
       document.querySelectorAll('dialog').forEach(dlg => {
@@ -712,7 +769,8 @@
     recordInspectedHologramInState,
     claimPrizeInState,
     resolveSitePath,
-    buildPrizeMailto
+    buildPrizeMailto,
+    createToastStackController
   };
 
   if (typeof module !== 'undefined' && module.exports) {

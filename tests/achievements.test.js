@@ -18,7 +18,8 @@ const {
   recordInspectedHologramInState,
   claimPrizeInState,
   resolveSitePath,
-  buildPrizeMailto
+  buildPrizeMailto,
+  createToastStackController
 } = require('../public/js/achievements.js');
 const {
   ACHIEVEMENT_DELAY_AFTER_REVEAL_MS,
@@ -217,4 +218,80 @@ test('/darkness-never-won timeline delays achievement popup by exactly 1 second 
   assert.equal(reduced.flashAtMs, null);
   assert.ok(reduced.revealAtMs > 0);
   assert.equal(reduced.achievementAtMs - reduced.revealAtMs, 1000);
+});
+
+test('stacked toasts appear together and the second 3s countdown starts only after the first is gone', () => {
+  let clock = 0;
+  let nextId = 1;
+  const timers = new Map();
+  const events = [];
+
+  const stack = createToastStackController({
+    durationMs: 3000,
+    fadeOutMs: 240,
+    now: () => clock,
+    schedule(fn, delay) {
+      const id = nextId++;
+      timers.set(id, { fn, runAt: clock + delay });
+      return id;
+    },
+    cancel(id) {
+      timers.delete(id);
+    },
+    onMount: rec => events.push(['mount', rec.item.id, clock]),
+    onStartFade: rec => events.push(['fade', rec.item.id, clock]),
+    onRemove: rec => events.push(['remove', rec.item.id, clock])
+  });
+
+  function advanceTo(targetTime) {
+    while (true) {
+      let earliest = null;
+      for (const [id, entry] of timers) {
+        if (entry.runAt <= targetTime && (!earliest || entry.runAt < earliest.runAt)) {
+          earliest = { id, ...entry };
+        }
+      }
+      if (!earliest) break;
+      timers.delete(earliest.id);
+      clock = earliest.runAt;
+      earliest.fn();
+    }
+    clock = targetTime;
+  }
+
+  // Two achievements complete simultaneously
+  stack.add({ id: 'secret-zombie-hand' });
+  stack.add({ id: 'all-holograms' });
+  assert.equal(stack.getActiveCount(), 2);
+  assert.equal(timers.size, 1, 'only the first toast should be counting down');
+
+  // Just before 3000ms: both still visible
+  advanceTo(2999);
+  assert.equal(stack.getActiveCount(), 2);
+
+  // At 3000ms: first begins fading, second still waiting
+  advanceTo(3000);
+  assert.equal(stack.getActiveCount(), 2);
+
+  // At 3240ms: first is removed; second starts its fresh 3000ms countdown (ends at 6240ms)
+  advanceTo(3240);
+  assert.equal(stack.getActiveCount(), 1);
+  assert.equal(stack.getStack()[0].item.id, 'all-holograms');
+
+  // At 6239ms: second is still visible
+  advanceTo(6239);
+  assert.equal(stack.getActiveCount(), 1);
+
+  // At 6480ms: second has faded and been removed
+  advanceTo(6480);
+  assert.equal(stack.getActiveCount(), 0);
+
+  assert.deepEqual(events, [
+    ['mount', 'secret-zombie-hand', 0],
+    ['mount', 'all-holograms', 0],
+    ['fade', 'secret-zombie-hand', 3000],
+    ['remove', 'secret-zombie-hand', 3240],
+    ['fade', 'all-holograms', 6240],
+    ['remove', 'all-holograms', 6480]
+  ]);
 });
