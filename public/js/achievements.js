@@ -5,6 +5,10 @@
   // Optional webhook/form endpoint (e.g. Formspree or Cloudflare Worker) for 100% completion notifications.
   // When left empty on pure static hosting, the prize dialog falls back to a prefilled mailto link.
   const PRIZE_NOTIFY_ENDPOINT = '';
+  // Zero-auth public counter service for the global 100% completion count.
+  // Swap base URL/key here if you later host your own worker or VPS endpoint.
+  const GLOBAL_COUNTER_BASE_URL = 'https://countapi.mileshilliard.com/api/v1';
+  const GLOBAL_COUNTER_KEY = 'niaev-github-io-all-achievements-v1';
 
   const ACHIEVEMENTS = Object.freeze([
     Object.freeze({
@@ -92,7 +96,8 @@
       unlocked: [],
       inspected: [],
       prizeClaimed: false,
-      prizeEmail: ''
+      prizeEmail: '',
+      globalCounted: false
     };
   }
 
@@ -118,7 +123,8 @@
       unlocked,
       inspected: [...inspectedSet],
       prizeClaimed: Boolean(raw.prizeClaimed) && allComplete,
-      prizeEmail: typeof raw.prizeEmail === 'string' ? raw.prizeEmail.slice(0, 160) : ''
+      prizeEmail: typeof raw.prizeEmail === 'string' ? raw.prizeEmail.slice(0, 160) : '',
+      globalCounted: Boolean(raw.globalCounted) && allComplete
     };
   }
 
@@ -252,7 +258,7 @@
     const cleanEmail = typeof email === 'string' ? email.trim() : '';
     const subject = '100% Achievements Completed on niaev.github.io';
     const bodyLines = [
-      'Hi Tiago,',
+      'Hello!',
       '',
       'I uncovered every secret and completed all achievements on niaev.github.io!'
     ];
@@ -264,6 +270,45 @@
       body: bodyLines.join('\n')
     });
     return `mailto:${PRIZE_CONTACT_EMAIL}?${params.toString().replace(/\+/g, '%20')}`;
+  }
+
+  function parseCounterValue(payload, status = 200) {
+    if (status === 404) return 0;
+    if (status < 200 || status >= 300) return null;
+    const raw = payload?.value ?? payload?.count;
+    if (raw === undefined || raw === null || raw === '') return null;
+    const parsed = Number(raw);
+    return Number.isInteger(parsed) && parsed >= 0 ? parsed : null;
+  }
+
+  async function requestGlobalCounter(action, {
+    fetchImpl = typeof fetch === 'function' ? fetch : null,
+    baseUrl = GLOBAL_COUNTER_BASE_URL,
+    key = GLOBAL_COUNTER_KEY
+  } = {}) {
+    if (!fetchImpl || !baseUrl || !key) return null;
+    const cleanBase = String(baseUrl).replace(/\/+$/, '');
+    const url = `${cleanBase}/${action}/${encodeURIComponent(key)}`;
+    try {
+      const response = await fetchImpl(url, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        cache: 'no-store'
+      });
+      if (response.status === 404 && action === 'get') return 0;
+      const data = await response.json().catch(() => null);
+      return parseCounterValue(data, response.status);
+    } catch {
+      return null;
+    }
+  }
+
+  function fetchGlobalCompletionCount(options) {
+    return requestGlobalCounter('get', options);
+  }
+
+  function incrementGlobalCompletionCount(options) {
+    return requestGlobalCounter('hit', options);
   }
 
   const TOAST_FADE_MS = 240;
@@ -654,7 +699,7 @@
               })
             });
             if (!response.ok) throw new Error('Request failed');
-            statusEl.textContent = 'Notification sent to Tiago. Thank you for exploring every corner!';
+            statusEl.textContent = 'Notification sent! Thank you for exploring every corner.';
             return;
           } catch {
             // Fall back to mailto link below.
@@ -664,9 +709,45 @@
         statusEl.textContent = 'Medal unlocked in the header! ';
         const mailLink = document.createElement('a');
         mailLink.href = buildPrizeMailto(email);
-        mailLink.textContent = 'Send Tiago a quick completion email →';
+        mailLink.textContent = 'Send a quick completion email →';
         statusEl.appendChild(mailLink);
       });
+    }
+
+    let counterSyncInFlight = false;
+
+    function renderGlobalCounter(count) {
+      const container = document.querySelector('#global-counter');
+      const valueEl = document.querySelector('#global-counter-value');
+      if (!container || !valueEl || typeof count !== 'number') return;
+      valueEl.textContent = String(count);
+      container.hidden = false;
+    }
+
+    async function syncGlobalCompletionCounter({ readIfPending = false } = {}) {
+      if (counterSyncInFlight) return;
+      const needsIncrement = hasCompletedAllAchievements(state) && !state.globalCounted;
+      const hasCounterEl = Boolean(document.querySelector('#global-counter'));
+      if (!needsIncrement && (!readIfPending || !hasCounterEl)) return;
+
+      counterSyncInFlight = true;
+      try {
+        if (needsIncrement) {
+          const updatedCount = await incrementGlobalCompletionCount();
+          if (updatedCount !== null) {
+            state = normalizeState({ ...state, globalCounted: true });
+            writeState(storage, state);
+            renderGlobalCounter(updatedCount);
+          }
+        } else if (hasCounterEl) {
+          const currentCount = await fetchGlobalCompletionCount();
+          if (currentCount !== null) {
+            renderGlobalCounter(currentCount);
+          }
+        }
+      } finally {
+        counterSyncInFlight = false;
+      }
     }
 
     function unlock(id) {
@@ -677,6 +758,7 @@
         enqueueToast(result.achievement);
         renderAchievementsPage();
         syncHeaderMedal();
+        syncGlobalCompletionCounter();
       }
       return result.newlyUnlocked;
     }
@@ -689,6 +771,7 @@
         enqueueToast(result.achievement);
         renderAchievementsPage();
         syncHeaderMedal();
+        syncGlobalCompletionCounter();
       }
       return result.newlyUnlockedAll;
     }
@@ -733,6 +816,7 @@
       renderAchievementsPage();
       syncHeaderMedal();
       setupPrizeDialog();
+      syncGlobalCompletionCounter({ readIfPending: true });
     };
 
     if (document.readyState === 'loading') {
@@ -754,6 +838,8 @@
     STORAGE_KEY,
     TOAST_DURATION_MS,
     PRIZE_CONTACT_EMAIL,
+    GLOBAL_COUNTER_BASE_URL,
+    GLOBAL_COUNTER_KEY,
     ACHIEVEMENTS,
     UPCOMING_SECRET_TO_ACHIEVEMENT,
     REQUIRED_INSPECTED_HOLOGRAMS,
@@ -770,6 +856,9 @@
     claimPrizeInState,
     resolveSitePath,
     buildPrizeMailto,
+    parseCounterValue,
+    fetchGlobalCompletionCount,
+    incrementGlobalCompletionCount,
     createToastStackController
   };
 

@@ -19,6 +19,9 @@ const {
   claimPrizeInState,
   resolveSitePath,
   buildPrizeMailto,
+  parseCounterValue,
+  fetchGlobalCompletionCount,
+  incrementGlobalCompletionCount,
   createToastStackController
 } = require('../public/js/achievements.js');
 const {
@@ -166,9 +169,10 @@ test('readState and writeState persist cleanly and recover from corrupt or unava
   assert.deepEqual(readState(brokenStorage), defaultState());
   assert.doesNotThrow(() => writeState(brokenStorage, state));
 
-  const cleaned = normalizeState({ unlocked: ['moon-signal', 'bogus'], prizeClaimed: true });
+  const cleaned = normalizeState({ unlocked: ['moon-signal', 'bogus'], prizeClaimed: true, globalCounted: true });
   assert.deepEqual(cleaned.unlocked, ['moon-signal']);
   assert.equal(cleaned.prizeClaimed, false);
+  assert.equal(cleaned.globalCounted, false);
 });
 
 test('resolveSitePath supports both HTTP directory routes and file:// index.html links', () => {
@@ -195,13 +199,56 @@ test('resolveSitePath supports both HTTP directory routes and file:// index.html
   );
 });
 
-test('buildPrizeMailto builds a valid mailto link with optional visitor email', () => {
+test('buildPrizeMailto builds a valid mailto link without mentioning personal name in body', () => {
   const plain = buildPrizeMailto();
   assert.match(plain, /^mailto:tiago\.neiva@tutanota\.com\?/);
   assert.match(plain, /100%25%20Achievements/);
+  const bodyPart = plain.split('?')[1] || '';
+  assert.ok(!/tiago/i.test(bodyPart), 'mailto body should not mention personal name');
 
   const withEmail = buildPrizeMailto('friend@example.com');
   assert.match(withEmail, /friend%40example\.com/);
+});
+
+test('parseCounterValue and global completion counter helpers handle get, hit, 404, and network errors', async () => {
+  assert.equal(parseCounterValue({ value: '12' }, 200), 12);
+  assert.equal(parseCounterValue({ count: 0 }, 200), 0);
+  assert.equal(parseCounterValue({ error: 'Key not found' }, 404), 0);
+  assert.equal(parseCounterValue({ value: -3 }, 200), null);
+  assert.equal(parseCounterValue({ value: 'abc' }, 200), null);
+  assert.equal(parseCounterValue({ value: 5 }, 500), null);
+
+  const calls = [];
+  const mockFetch = async url => {
+    calls.push(url);
+    if (url.includes('/get/')) {
+      return { status: 404, json: async () => ({ error: 'Key not found' }) };
+    }
+    return { status: 200, json: async () => ({ key: 'test-key', value: '7' }) };
+  };
+
+  const initial = await fetchGlobalCompletionCount({
+    fetchImpl: mockFetch,
+    baseUrl: 'https://counter.example/api/v1/',
+    key: 'test-key'
+  });
+  assert.equal(initial, 0);
+  assert.equal(calls[0], 'https://counter.example/api/v1/get/test-key');
+
+  const incremented = await incrementGlobalCompletionCount({
+    fetchImpl: mockFetch,
+    baseUrl: 'https://counter.example/api/v1',
+    key: 'test-key'
+  });
+  assert.equal(incremented, 7);
+  assert.equal(calls[1], 'https://counter.example/api/v1/hit/test-key');
+
+  const failed = await fetchGlobalCompletionCount({
+    fetchImpl: async () => { throw new Error('offline'); },
+    baseUrl: 'https://counter.example/api/v1',
+    key: 'test-key'
+  });
+  assert.equal(failed, null);
 });
 
 test('/darkness-never-won timeline delays achievement popup by exactly 1 second after crucifix reveal', () => {
