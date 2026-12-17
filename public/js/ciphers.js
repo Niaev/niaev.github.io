@@ -54,6 +54,51 @@
     glyph: yGlyph
   });
 
+  // https://github.com/Niaev/t-code/tree/master/imgs/alphabet
+  // Four edges × seven dot patterns. Coordinates on the original 16px grid.
+  const T_ALPHABET = ' abcdefghijklmnopqrstuvwxyz.';
+  const T_EDGES = [
+    { step: [1, 0], bar: 'M13 2h1v12h-1z' },
+    { step: [0, 1], bar: 'M2 13h12v1H2z' },
+    { step: [0, -1], bar: 'M2 2h12v1H2z' },
+    { step: [-1, 0], bar: 'M2 2h1v12H2z' }
+  ];
+  const T_DOTS = [
+    [[7, 7]],
+    [[5, 7], [9, 7]],
+    [[7, 5], [7, 9]],
+    [[7, 5], [4, 9], [10, 9]],
+    [[4, 5], [10, 5], [7, 9]],
+    [[5, 5], [9, 5], [5, 9], [9, 9]],
+    [[7, 4], [4, 7], [10, 7], [7, 10]]
+  ];
+
+  function tGlyph(char) {
+    const index = T_ALPHABET.indexOf(char);
+    const { step, bar } = T_EDGES[Math.floor(index / 7)];
+    const dots = T_DOTS[index % 7].map(([x, y]) => `M${x} ${y}h2v2h-2z`).join('');
+    return {
+      step,
+      mark: `<path transform="translate(-16 -16) scale(2)" fill="currentColor" stroke="none" d="${bar}${dots}"/>`
+    };
+  }
+
+  function cleanTCode(text) {
+    return text.toLowerCase().replace(/[^a-z. ]/g, '');
+  }
+
+  const T_CODE = Object.freeze({
+    title: 'T Code',
+    example: 't code is fun',
+    secret: 'from dust to the moon.',
+    instructions: 'Start at the boxed symbol. The bar points to the next square. Skip any symbols you’ve already read.',
+    hint: 'Up to 24 letters (a–z), spaces and periods. Letters are converted to lowercase.',
+    alphabet: 'https://github.com/Niaev/t-code#alphabet',
+    clean: cleanTCode,
+    start: '<rect x="-15" y="-15" width="30" height="30" stroke-width="2"/>',
+    glyph: tGlyph
+  });
+
   function placeVisualGlyphs(message, glyphFn) {
     let x = 0;
     let y = 0;
@@ -104,6 +149,9 @@
     yGlyph,
     cleanYCode,
     Y_CODE,
+    tGlyph,
+    cleanTCode,
+    T_CODE,
     placeVisualGlyphs,
     renderVisualCode
   };
