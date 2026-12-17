@@ -9,6 +9,8 @@
   <link rel="icon" href="public/img/terminal.svg" type="image/svg+xml">
   <link rel="stylesheet" href="public/css/site.css">
   <script src="public/js/site.js" defer></script>
+  <script src="public/js/ciphers.js" defer></script>
+  <script src="public/js/visual-codes.js" defer></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -88,6 +90,7 @@
             <p>An alphabet you can write in eight directions. Each symbol tells you what to read and where to look next.</p>
             <div class="tags">
               <span>Python</span><span>Cryptography</span>
+              <button hidden class="try-code" id="try-y">Try Y Code <svg aria-hidden="true"><use href="#arrow"/></svg></button>
             </div>
           </div>
         </article>
@@ -121,6 +124,7 @@
             <p>My first visual alphabet. A Python encoder turns a message into a PNG using 28 symbols.</p>
             <div class="tags">
               <span>Python</span>
+              <button hidden class="try-code" id="try-t">Try T Code <svg aria-hidden="true"><use href="#arrow"/></svg></button>
             </div>
           </div>
         </article>
@@ -184,5 +188,18 @@
     <a href="https://github.com/Niaev"><svg aria-hidden="true"><use href="#github"/></svg> GitHub</a>
     <a href="#home">Back to top <svg class="up" aria-hidden="true"><use href="#arrow"/></svg></a>
   </footer>
+
+  <dialog id="code-dialog" aria-labelledby="dialog-title" aria-describedby="instructions">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h2 id="dialog-title">Y Code</h2>
+    <p id="instructions"></p>
+    <div id="sheet"><svg aria-hidden="true"></svg></div>
+    <button class="button primary" id="reveal">Reveal message</button>
+    <label>Write a message
+      <input id="message" maxlength="24" autocomplete="off" spellcheck="false" aria-describedby="hint">
+      <small id="hint"></small>
+    </label>
+    <a class="more">Read the alphabet <svg aria-hidden="true"><use href="#external"/></svg></a>
+  </dialog>
 </body>
 </html>

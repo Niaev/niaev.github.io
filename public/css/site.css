@@ -64,7 +64,7 @@ header {
   z-index: 5;
   border-bottom: 1px solid var(--line);
 }
-.bar, .brand, nav, #vhs, .button, .more, .actions, footer a, .email {
+.bar, .brand, nav, #vhs, .button, .more, .actions, footer a, .try-code, .email {
   display: flex;
   align-items: center;
 }
@@ -224,6 +224,9 @@ h1::after {
 [data-vhs=on] :is(.button, .tuner) {
   box-shadow: -1.5px 0 0 #4ddbff44, 1.5px 0 0 #ff59473d;
 }
+[data-vhs=on] #sheet svg {
+  filter: drop-shadow(-1.4px 0 0 #4ddbff88) drop-shadow(1.4px 0 0 #ff594775);
+}
 [data-vhs=on] :is(body:not(:has(dialog[open])), dialog[open])::after {
   content: "";
   position: fixed;
@@ -255,10 +258,10 @@ h1::after {
   nav a.glitching {
     animation: nav-glitch .28s steps(2);
   }
-  :is(.brand, nav a, #vhs, #menu, .button, .tuner button, .email, footer a):hover {
+  :is(.brand, nav a, #vhs, #menu, .button, .tuner button, .try-code, .email, footer a, dialog form button, dialog .more):hover {
     animation: glitch .26s steps(2);
   }
-  :is(.brand, nav a, #vhs, #menu, .button, .tuner button, .email, footer a):active {
+  :is(.brand, nav a, #vhs, #menu, .button, .tuner button, .try-code, .email, footer a, dialog form button, dialog .more):active {
     animation: corrupt .16s steps(2);
   }
   .cards article:hover .cover {
@@ -384,8 +387,8 @@ h1::after {
 h2 { font-size: clamp(1.8rem, 2.3vw, 2.25rem); line-height: 1.2; letter-spacing: -.045em }
 h2::before { content: "//"; color: var(--accent); margin-right: .45em; font-family: var(--mono); font-size: .85em; letter-spacing: -.12em }
 .divider { height: 1px; background: var(--line); flex: 1 }
-.more, footer a { gap: 9px; color: var(--accent); font: 500 .9rem/1.5 var(--mono) }
-.more:hover, footer a:hover { color: white }
+.more, .try-code, footer a { gap: 9px; color: var(--accent); font: 500 .9rem/1.5 var(--mono) }
+.more:hover, .try-code:hover, footer a:hover { color: white }
 .cards, .upcoming { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px }
 #archive .cards { grid-template-columns: repeat(4, minmax(0, 1fr)) }
 .upcoming { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 22px }
@@ -430,6 +433,7 @@ h3 a::after { content: ""; position: absolute; inset: 0 }
   padding: 3px 8px;
   font: .78rem/1.45 var(--mono);
 }
+.try-code { position: relative; margin-left: auto; gap: 5px; font-size: .81rem; min-height: 28px }
 /* Profile */
 .skills { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 7% }
 .skills div { border-left: 2px solid #5482a1; padding: 5px 22px }
@@ -446,6 +450,36 @@ dd { margin-top: 9px; color: var(--soft); font: .935rem/1.8 var(--mono); text-wr
 .email { width: fit-content; gap: 10px; font-size: clamp(1.125rem, 3vw, 2.25rem); font-weight: 600; margin-top: 6px }
 .email svg { width: .85em }
 footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; border-top: 1px solid var(--line); padding: 28px 0 }
+
+/* Visual alphabet & cipher previews */
+dialog {
+  width: min(90vw, 540px);
+  max-height: 90dvh;
+  overflow-y: auto;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid #7090a5;
+  padding: clamp(20px, 5vw, 36px);
+}
+dialog::backdrop { background: #050c12dc }
+body:has(dialog[open]) { overflow: hidden }
+dialog form { float: right }
+dialog form button { font-size: 2rem; width: 36px; line-height: 1 }
+dialog p { color: var(--soft); margin-block: 1em }
+dialog label { display: block; margin-top: 14px }
+#sheet {
+  display: grid;
+  place-items: center;
+  height: min(30vh, 240px);
+  background: #0e161c;
+  border: 1px solid var(--line);
+  margin-bottom: 1em;
+  color: var(--accent);
+}
+#sheet svg { width: 100%; height: 100%; min-height: 0; stroke-width: 1.4 }
+dialog input { display: block; background: var(--bg); padding: 10px; font: 1rem var(--mono); border: 1px solid var(--line); width: 100%; margin: 6px 0 }
+dialog small { display: block; color: var(--soft) }
+dialog .more { margin-top: 22px; width: fit-content }
 
 @media (min-width: 1760px) {
   .scene { mask-image: linear-gradient(90deg, transparent, black 15% 89%, transparent) }
@@ -508,6 +542,7 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
   .timeline div::before { left: -27px; top: -19px }
   .timeline span { font-size: .875rem }
   h3, dt { font-size: 1.18rem }
+  dialog .more { font-size: .9rem }
 }
 @media (max-width: 380px) {
   .section-head { flex-wrap: wrap; justify-content: space-between; gap: 8px }
