@@ -143,6 +143,79 @@
     return { viewBox, markup: code.start + glyphs };
   }
 
+  // https://github.com/Niaev/cry2-web/blob/master/src/js/source.js
+  const CRY2_ALPHABET = 'abcdefghijklmnopqrstuvwxyzáàãâéèêíìîóòõôúùûçABCDEFGHIJKLMNOPQRSTUVWXYZÁÀÃÂÉÈÊÍÌÎÓÒÕÔÚÙÛÇ !"#$%&\'()*+,-./:;<=>?';
+  const CRY2_SECRET_CIPHER = 'OpeÈaãrcà bmãábá àgÊecm qlfâimsb111Êxil qlfâimsbÔztqmrÈâáá+';
+  const CRY2_SECRET_HASH = 806143141;
+
+  function cleanCry2(text, allowDigits = false) {
+    let result = '';
+    for (const ch of text) {
+      if (CRY2_ALPHABET.includes(ch) || (allowDigits && /\d/.test(ch))) result += ch;
+    }
+    return result;
+  }
+
+  function encodeCry2Code(code) {
+    return code >= CRY2_ALPHABET.length ? String(code) : CRY2_ALPHABET[code];
+  }
+
+  function parseCry2Codes(cipher) {
+    const codes = [];
+    for (let i = 0; i < cipher.length; i++) {
+      // Three-digit runs represent XOR results above the 110-character alphabet.
+      if (/[1-9]/.test(cipher[i]) && /^\d{3}$/.test(cipher.slice(i, i + 3))) {
+        codes.push(Number(cipher.slice(i, i + 3)));
+        i += 2;
+      } else {
+        const idx = CRY2_ALPHABET.indexOf(cipher[i]);
+        if (idx >= 0) codes.push(idx);
+      }
+    }
+    return codes;
+  }
+
+  function cry2Encrypt(text, key) {
+    if (!text || !key) return '';
+    let out = '';
+    for (let i = 0; i < text.length; i++) {
+      const ti = CRY2_ALPHABET.indexOf(text[i]);
+      const ki = CRY2_ALPHABET.indexOf(key[i % key.length]);
+      if (ti < 0 || ki < 0) continue;
+      out += encodeCry2Code(ti ^ ki);
+    }
+    return out;
+  }
+
+  function cry2Decrypt(cipher, key) {
+    if (!cipher || !key) return '';
+    const codes = parseCry2Codes(cipher);
+    let out = '';
+    for (let i = 0; i < codes.length; i++) {
+      const ki = CRY2_ALPHABET.indexOf(key[i % key.length]);
+      if (ki < 0) continue;
+      out += encodeCry2Code(codes[i] ^ ki);
+    }
+    return out;
+  }
+
+  function fnv1a(text) {
+    let hash = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+    return hash;
+  }
+
+  function verifyCry2Secret(key) {
+    const decoded = cry2Decrypt(CRY2_SECRET_CIPHER, key);
+    return {
+      decoded,
+      solved: fnv1a(decoded) === CRY2_SECRET_HASH
+    };
+  }
+
   const api = {
     cleanWithCaret,
     yGlyphValue,
@@ -153,7 +226,17 @@
     cleanTCode,
     T_CODE,
     placeVisualGlyphs,
-    renderVisualCode
+    renderVisualCode,
+    CRY2_ALPHABET,
+    CRY2_SECRET_CIPHER,
+    CRY2_SECRET_HASH,
+    cleanCry2,
+    encodeCry2Code,
+    parseCry2Codes,
+    cry2Encrypt,
+    cry2Decrypt,
+    fnv1a,
+    verifyCry2Secret
   };
 
   if (typeof module !== 'undefined' && module.exports) {
