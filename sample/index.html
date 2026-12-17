@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en" id="top" data-vhs="off" data-holo-frame="halo" data-holo-tone="ice">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#212529">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="3D rotating hologram catalog and lab for niaev.github.io.">
+  <title>3D Hologram Lab — niaev</title>
+  <link rel="icon" href="../public/img/terminal.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../public/css/site.css">
+  <link rel="stylesheet" href="../public/css/holograms.css">
+  <script src="../public/js/site.js" defer></script>
+  <script src="../public/js/holograms.js" defer></script>
+  <script src="../public/js/sample-lab.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .8A11.5 11.5 0 0 0 8.36 23.2c.58.1.79-.25.79-.56v-2.15c-3.21.7-3.89-1.37-3.89-1.37-.53-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.04 1.77 2.71 1.26 3.37.96.11-.75.41-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.94 10.94 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.4-5.27 5.68.42.36.79 1.06.79 2.15v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/>
+    </symbol>
+  </svg>
+  <a class="skip" href="#specimens">Skip to hologram catalog</a>
+
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="../index.html"><img src="../public/img/terminal.svg" width="32" height="32" alt="">niaev<span>_</span></a>
+      <nav id="navigation" aria-label="Main">
+        <a href="#specimens" aria-current="location">Specimens</a>
+        <a href="#covers">Covers</a>
+        <a href="#upcoming">Upcoming</a>
+        <a href="#skills">Skills</a>
+      </nav>
+      <button hidden id="vhs" aria-pressed="true" aria-label="VHS effects">
+        <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M1 2h22v14H1zM5 16l1-4h12l1 4"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><path d="M9 7h6"/></svg>
+        VHS <span class="switch"></span>
+      </button>
+      <button hidden id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="sample-hero" aria-labelledby="sample-heading">
+      <div class="wrap">
+        <div class="sample-top">
+          <div>
+            <p class="prompt"><span class="prompt-mark" aria-hidden="true">&gt;</span> Sample lab · 3D hologram vault</p>
+            <h1 id="sample-heading" class="sample-title">holograms</h1>
+            <p class="sample-lead">Interactive turntable and tuning console for every 3D hologram on niaev.github.io. Click any hologram to open the interactive inspect dialog, or drag any specimen directly.</p>
+          </div>
+          <a class="sample-back" href="../index.html"><svg aria-hidden="true"><use href="#arrow"/></svg> Back to home</a>
+        </div>
+
+        <div class="lab-bar" role="region" aria-label="Hologram preview controls">
+          <div class="control-group">
+            <span class="control-label">Cover highlight</span>
+            <div class="pill-group" role="group" aria-label="Overlay highlight style">
+              <button type="button" data-set-frame="halo" aria-pressed="true">Floating halo</button>
+              <button type="button" data-set-frame="hud" aria-pressed="false">HUD chip</button>
+              <button type="button" data-set-frame="reticle" aria-pressed="false">Reticle</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Tone</span>
+            <div class="pill-group" role="group" aria-label="Hologram palette tone">
+              <button type="button" data-set-tone="ice" aria-pressed="true">Ice blue</button>
+              <button type="button" data-set-tone="beacon" aria-pressed="false">Beacon accent</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Corner</span>
+            <div class="pill-group" role="group" aria-label="Cover corner placement">
+              <button type="button" data-set-corner="bottom-right" aria-pressed="true">Bottom-right</button>
+              <button type="button" data-set-corner="top-right" aria-pressed="false">Top-right</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Spin</span>
+            <div class="pill-group" role="group" aria-label="Rotation speed">
+              <button type="button" data-set-speed="0.28" aria-pressed="false">0.5×</button>
+              <button type="button" data-set-speed="0.56" aria-pressed="false">1×</button>
+              <button type="button" data-set-speed="1" aria-pressed="true">1.8×</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <button type="button" class="lab-toggle" id="sim-reduced" aria-pressed="false">Pause (reduced motion)</button>
+          </div>
+
+          <output id="lab-status" class="lab-status" aria-live="polite">&gt; <span>click any hologram to inspect, or drag specimens</span></output>
+        </div>
+      </div>
+    </section>
+
+    <section id="specimens" class="wrap section">
+      <div class="section-head">
+        <h2>Specimen Catalog</h2>
+        <span class="divider"></span>
+      </div>
+      <p class="section-note">All 15 pure-math 3D wireframe holograms rendered on DPR-scaled canvas with zero dependencies. Toggle <strong>VHS</strong> in the header to compare CRT chromatic aberration vs. clean monochrome mode.</p>
+
+      <h3 class="group-subhead">Channel Emblems</h3>
+      <div class="specimens">
+        <article class="specimen-card">
+          <div class="holo-stage">
+            <span class="stage-tag">CH 01 · JEQUITIBÁ</span>
+            <canvas id="specimen-jequitiba" class="holo-canvas" data-hologram="jequitiba" data-interactive="drag" width="320" height="278" aria-label="Rotating 3D holographic Jequitibá tree"></canvas>
+            <div class="stage-controls">
+              <button type="button" class="stage-pulse-btn" data-pulse-target="#specimen-jequitiba">Ping</button>
+              <button type="button" class="stage-pulse-btn" data-holo-inspect="jequitiba" data-holo-context="CH 01 · São Paulo">Inspect</button>
+            </div>
+          </div>
+          <div class="specimen-meta">
+            <h3>Jequitibá</h3>
+            <p>Monumental Mata Atlântica tree with flared buttress roots, forked crown limbs, and a wide umbrella canopy for the <em>São Paulo</em> cover channel.</p>
+          </div>
+        </article>
+
+        <article class="specimen-card">
+          <div class="holo-stage">
+            <span class="stage-tag">CH 02 · ARAUCÁRIA</span>
+            <canvas id="specimen-araucaria" class="holo-canvas" data-hologram="araucaria" data-interactive="drag" width="320" height="278" aria-label="Rotating 3D holographic Araucária tree"></canvas>
+            <div class="stage-controls">
+              <button type="button" class="stage-pulse-btn" data-pulse-target="#specimen-araucaria">Ping</button>
+              <button type="button" class="stage-pulse-btn" data-holo-inspect="araucaria" data-holo-context="CH 02 · Cantareira">Inspect</button>
+            </div>
+          </div>
+          <div class="specimen-meta">
+            <h3>Araucária</h3>
+            <p>Iconic Brazilian candelabra pine with a tall straight trunk and radial whorls of upturned needle tufts for the <em>Cantareira</em> cover channel.</p>
+          </div>
+        </article>
+      </div>
+
+      <h3 class="group-subhead">Core Primitives</h3>
+      <div class="specimens">
+        <article class="specimen-card">
+          <div class="holo-stage">
+            <span class="stage-tag">OBJ 01 · CUBE</span>
+            <canvas id="specimen-cube" class="holo-canvas" data-hologram="cube" data-interactive="drag" width="320" height="278" aria-label="Rotating 3D holographic cube"></canvas>
+            <div class="stage-controls">
+              <button type="button" class="stage-pulse-btn" data-pulse-target="#specimen-cube">Ping</button>
+              <button type="button" class="stage-pulse-btn" data-holo-inspect="cube" data-holo-context="Specimen · Core Primitive">Inspect</button>
+            </div>
+          </div>
+          <div class="specimen-meta">
+            <h3>Cube</h3>
+            <p>Translucent Fresnel faces, glowing front wireframe, dashed rear edges, and a nested inner core.</p>
+          </div>
+        </article>
+
+        <article class="specimen-card">
+          <div class="holo-stage">
+            <span class="stage-tag">OBJ 02 · PYRAMID</span>
+            <canvas id="specimen-pyramid" class="holo-canvas" data-hologram="pyramid" data-interactive="drag" width="320" height="278" aria-label="Rotating 3D holographic pyramid"></canvas>
+            <div class="stage-controls">
+              <button type="button" class="stage-pulse-btn" data-pulse-target="#specimen-pyramid">Ping</button>
+              <button type="button" class="stage-pulse-btn" data-holo-inspect="pyramid" data-holo-context="Specimen · Core Primitive">Inspect</button>
+            </div>
+          </div>
+          <div class="specimen-meta">
+            <h3>Pyramid</h3>
+            <p>Square-base pyramid with crisp architectural edges and an internal floating horizon cross-section.</p>
+          </div>
+        </article>
+
+        <article class="specimen-card">
+          <div class="holo-stage">
+            <span class="stage-tag">OBJ 03 · QUESTION</span>
+            <canvas id="specimen-question" class="holo-canvas" data-hologram="question" data-interactive="drag" width="320" height="278" aria-label="Rotating 3D holographic question mark"></canvas>
+            <div class="stage-controls">
+              <button type="button" class="stage-pulse-btn" data-pulse-target="#specimen-question">Ping</button>
+              <button type="button" class="stage-pulse-btn" data-holo-inspect="question" data-holo-context="Specimen · Upcoming">Inspect</button>
+            </div>
+          </div>
+          <div class="specimen-meta">
+            <h3>Question Mark</h3>
+            <p>Chunky chamfered 3D extrusion modeled after <code>upcoming.svg</code> with a floating 3D dot.</p>
+          </div>
+        </article>
+      </div>
+
+      <h3 class="group-subhead">Project Emblems</h3>
+      <div class="specimens four-up">
+        <article class="specimen-card">
+          <div class="holo-stage">
+            <span class="stage-tag">PRJ 01 · LAPTOP</span>
+            <canvas id="specimen-laptop" class="holo-canvas" data-hologram="laptop" data-interactive="drag" width="280" height="244" aria-label="Rotating 3D holographic retro laptop"></canvas>
+            <div class="stage-controls">
+              <button type="button" class="stage-pulse-btn" data-pulse-target="#specimen-laptop">Ping</button>
+              <button type="button" class="stage-pulse-btn" data-holo-inspect="laptop" data-holo-context="Project · Website">Inspect</button>
+            </div>
+          </div>
+          <div class="specimen-meta">
+            <h3>Retro Laptop</h3>
+            <p>Clamshell 1990s terminal deck with angled glowing screen bezel for <em>This Very Website</em>.</p>
+          </div>
+        </article>
+
+        <article class="specimen-card">
+          <div class="holo-stage">
+            <span class="stage-tag">PRJ 02 · CONTROLLER</span>
+            <canvas id="specimen-controller" class="holo-canvas" data-hologram="controller" data-interactive="drag" width="280" height="244" aria-label="Rotating 3D holographic retro controller"></canvas>
+            <div class="stage-controls">
+              <button type="button" class="stage-pulse-btn" data-pulse-target="#specimen-controller">Ping</button>
+              <button type="button" class="stage-pulse-btn" data-holo-inspect="controller" data-holo-context="Project · Game">Inspect</button>
+            </div>
+          </div>
+          <div class="specimen-meta">
+            <h3>Retro Controller</h3>
+            <p>Old-school boxy gamepad with extruded D-pad cross, Select/Start, and A/B buttons for <em>Target Shooter</em>.</p>
+          </div>
+        </article>
+
+        <article class="specimen-card">
+          <div class="holo-stage">
+            <span class="stage-tag">PRJ 03 · LOCK</span>
+            <canvas id="specimen-lock" class="holo-canvas" data-hologram="lock" data-interactive="drag" width="280" height="244" aria-label="Rotating 3D holographic padlock"></canvas>
+            <div class="stage-controls">
+              <button type="button" class="stage-pulse-btn" data-pulse-target="#specimen-lock">Ping</button>
+              <button type="button" class="stage-pulse-btn" data-holo-inspect="lock" data-holo-context="Project · Cryptography">Inspect</button>
+            </div>
+          </div>
+          <div class="specimen-meta">
+            <h3>Cipher Padlock</h3>
+            <p>Armored padlock with arched shackle and keyhole core for <em>Y Code</em>, <em>T Code</em>, and <em>cry2-web</em>.</p>
+          </div>
+        </article>
+
+        <article class="specimen-card">
+          <div class="holo-stage">
+            <span class="stage-tag">PRJ 04 · CIRCUIT</span>
+            <canvas id="specimen-circuit" class="holo-canvas" data-hologram="circuit" data-interactive="drag" width="280" height="244" aria-label="Rotating 3D holographic microchip"></canvas>
+            <div class="stage-controls">
+              <button type="button" class="stage-pulse-btn" data-pulse-target="#specimen-circuit">Ping</button>
+              <button type="button" class="stage-pulse-btn" data-holo-inspect="circuit" data-holo-context="Project · Hardware">Inspect</button>
+            </div>
+          </div>
+          <div class="specimen-meta">
+            <h3>Microchip IC</h3>
+            <p>Square silicon IC package with inner die, pin-1 index, and 12 leads for <em>cpu_display</em>.</p>
+          </div>
+        </article>
+      </div>
+
+      <h3 class="group-subhead">Skill Emblems</h3>
+      <div class="specimens">
+        <article class="specimen-card">
+          <div class="holo-stage">
+            <span class="stage-tag">SKL 01 · CODE</span>
+            <canvas id="specimen-code" class="holo-canvas" data-hologram="code" data-interactive="drag" width="320" height="278" aria-label="Rotating 3D code tag hologram"></canvas>
+            <div class="stage-controls">
+              <button type="button" class="stage-pulse-btn" data-pulse-target="#specimen-code">Ping</button>
+              <button type="button" class="stage-pulse-btn" data-holo-inspect="code" data-holo-context="Skill · Web development">Inspect</button>
+            </div>
+          </div>
+          <div class="specimen-meta">
+            <h3>Code Tag &lt;/&gt;</h3>
+            <p>Extruded chevrons and slanted slash for <em>Web development</em>.</p>
+          </div>
+        </article>
+
+        <article class="specimen-card">
+          <div class="holo-stage">
+            <span class="stage-tag">SKL 02 · DATABASE</span>
+            <canvas id="specimen-database" class="holo-canvas" data-hologram="database" data-interactive="drag" width="320" height="278" aria-label="Rotating 3D database cylinder hologram"></canvas>
+            <div class="stage-controls">
+              <button type="button" class="stage-pulse-btn" data-pulse-target="#specimen-database">Ping</button>
+              <button type="button" class="stage-pulse-btn" data-holo-inspect="database" data-holo-context="Skill · Databases">Inspect</button>
+            </div>
+          </div>
+          <div class="specimen-meta">
+            <h3>Database Drum</h3>
+            <p>Traditional three-tier schematic storage cylinder for <em>Databases</em>.</p>
+          </div>
+        </article>
+
+        <article class="specimen-card">
+          <div class="holo-stage">
+            <span class="stage-tag">SKL 03 · PLOT</span>
+            <canvas id="specimen-plot" class="holo-canvas" data-hologram="plot" data-interactive="drag" width="320" height="278" aria-label="Rotating 3D bar plot hologram"></canvas>
+            <div class="stage-controls">
+              <button type="button" class="stage-pulse-btn" data-pulse-target="#specimen-plot">Ping</button>
+              <button type="button" class="stage-pulse-btn" data-holo-inspect="plot" data-holo-context="Skill · Data science">Inspect</button>
+            </div>
+          </div>
+          <div class="specimen-meta">
+            <h3>Data Plot</h3>
+            <p>3D axes, ascending bar columns, and floating trendline for <em>Data science</em>.</p>
+          </div>
+        </article>
+
+        <article class="specimen-card">
+          <div class="holo-stage">
+            <span class="stage-tag">SKL 04 · GEAR</span>
+            <canvas id="specimen-gear" class="holo-canvas" data-hologram="gear" data-interactive="drag" width="320" height="278" aria-label="Rotating 3D gear hologram"></canvas>
+            <div class="stage-controls">
+              <button type="button" class="stage-pulse-btn" data-pulse-target="#specimen-gear">Ping</button>
+              <button type="button" class="stage-pulse-btn" data-holo-inspect="gear" data-holo-context="Skill · Automation &amp; testing">Inspect</button>
+            </div>
+          </div>
+          <div class="specimen-meta">
+            <h3>Automation Gear</h3>
+            <p>Eight-tooth extruded cogwheel with central drive bore for <em>Automation &amp; testing</em>.</p>
+          </div>
+        </article>
+
+        <article class="specimen-card">
+          <div class="holo-stage">
+            <span class="stage-tag">SKL 05 · SERVER</span>
+            <canvas id="specimen-server" class="holo-canvas" data-hologram="server" data-interactive="drag" width="320" height="278" aria-label="Rotating 3D server rack hologram"></canvas>
+            <div class="stage-controls">
+              <button type="button" class="stage-pulse-btn" data-pulse-target="#specimen-server">Ping</button>
+              <button type="button" class="stage-pulse-btn" data-holo-inspect="server" data-holo-context="Skill · Infrastructure">Inspect</button>
+            </div>
+          </div>
+          <div class="specimen-meta">
+            <h3>Server Rack</h3>
+            <p>Three-unit stacked schematic server tower with status LEDs for <em>Infrastructure</em>.</p>
+          </div>
+        </article>
+
+        <article class="specimen-card">
+          <div class="holo-stage">
+            <span class="stage-tag">SKL 06 · ROBOT</span>
+            <canvas id="specimen-robot" class="holo-canvas" data-hologram="robot" data-interactive="drag" width="320" height="278" aria-label="Rotating 3D square robot hologram"></canvas>
+            <div class="stage-controls">
+              <button type="button" class="stage-pulse-btn" data-pulse-target="#specimen-robot">Ping</button>
+              <button type="button" class="stage-pulse-btn" data-holo-inspect="robot" data-holo-context="Skill · AI Tools">Inspect</button>
+            </div>
+          </div>
+          <div class="specimen-meta">
+            <h3>Robot Face</h3>
+            <p>Classic square robot head with glowing square optics, mouth grille, and antenna for <em>AI Tools</em>.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="covers" class="wrap section">
+      <div class="section-head">
+        <h2>Project Cover Overlays</h2>
+        <span class="divider"></span>
+      </div>
+      <p class="section-note">Subject-matched holograms tested over all six cover artworks using the Floating Halo treatment in the bottom-right corner. Click any emblem to open its inspect dialog.</p>
+
+      <div class="cover-grid-sample">
+        <article class="cover-sample-card">
+          <div class="cover website">
+            <button type="button" class="holo-corner" data-holo-inspect="laptop" data-holo-context="Project · This Very Website" aria-label="Inspect This Very Website laptop hologram">
+              <canvas class="holo-canvas" data-hologram="laptop" data-base="off" data-scale="1.85" width="70" height="70" aria-hidden="true"></canvas>
+            </button>
+          </div>
+          <div class="description">
+            <h3>This Very Website <span class="cover-chip">laptop</span></h3>
+            <p>Dark workbench corner with bright blue rainy window reflections above.</p>
+          </div>
+        </article>
+
+        <article class="cover-sample-card">
+          <div class="cover">
+            <button type="button" class="holo-corner" data-holo-inspect="lock" data-holo-context="Project · Y Code" aria-label="Inspect Y Code padlock hologram">
+              <canvas class="holo-canvas" data-hologram="lock" data-base="off" data-scale="1.85" width="70" height="70" aria-hidden="true"></canvas>
+            </button>
+          </div>
+          <div class="description">
+            <h3>Y Code <span class="cover-chip">lock</span></h3>
+            <p>Bright pale ice-blue graph paper — toughest contrast stress test for a blue hologram.</p>
+          </div>
+        </article>
+
+        <article class="cover-sample-card">
+          <div class="cover punched-tape">
+            <button type="button" class="holo-corner" data-holo-inspect="lock" data-holo-context="Project · T Code" aria-label="Inspect T Code padlock hologram">
+              <canvas class="holo-canvas" data-hologram="lock" data-base="off" data-scale="1.85" width="70" height="70" aria-hidden="true"></canvas>
+            </button>
+          </div>
+          <div class="description">
+            <h3>T Code <span class="cover-chip">lock</span></h3>
+            <p>High-detail metallic rollers and luminous punched paper ribbons.</p>
+          </div>
+        </article>
+
+        <article class="cover-sample-card">
+          <div class="cover game">
+            <button type="button" class="holo-corner" data-holo-inspect="controller" data-holo-context="Project · Target Shooter" aria-label="Inspect Target Shooter controller hologram">
+              <canvas class="holo-canvas" data-hologram="controller" data-base="off" data-scale="1.85" width="70" height="70" aria-hidden="true"></canvas>
+            </button>
+          </div>
+          <div class="description">
+            <h3>Target Shooter <span class="cover-chip">controller</span></h3>
+            <p>Dark CRT bezel with glowing wireframe floor and red-centered targets.</p>
+          </div>
+        </article>
+
+        <article class="cover-sample-card">
+          <div class="cover key">
+            <button type="button" class="holo-corner" data-holo-inspect="lock" data-holo-context="Project · cry2-web" aria-label="Inspect cry2-web padlock hologram">
+              <canvas class="holo-canvas" data-hologram="lock" data-base="off" data-scale="1.85" width="70" height="70" aria-hidden="true"></canvas>
+            </button>
+          </div>
+          <div class="description">
+            <h3>cry2-web <span class="cover-chip">lock</span></h3>
+            <p>Shaded sculpted keycaps and high-contrast metallic specular edge.</p>
+          </div>
+        </article>
+
+        <article class="cover-sample-card">
+          <div class="cover chip">
+            <button type="button" class="holo-corner" data-holo-inspect="circuit" data-holo-context="Project · cpu_display" aria-label="Inspect cpu_display microchip hologram">
+              <canvas class="holo-canvas" data-hologram="circuit" data-base="off" data-scale="1.85" width="70" height="70" aria-hidden="true"></canvas>
+            </button>
+          </div>
+          <div class="description">
+            <h3>cpu_display <span class="cover-chip">circuit</span></h3>
+            <p>Backlit blue LCD display glowing right beside dark metal board details.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="upcoming" class="wrap section">
+      <div class="section-head">
+        <h2>Upcoming Project Cards</h2>
+        <span class="divider"></span>
+      </div>
+      <p class="section-note">Enlarged 74px rotating 3D hologram question marks in the three-column upcoming strip. Click any hologram to inspect it up close.</p>
+
+      <div class="upcoming">
+        <article>
+          <button type="button" class="holo-upcoming" data-holo-inspect="question" data-holo-context="Upcoming · Commodity &amp; Finance App" aria-label="Inspect upcoming project question mark hologram">
+            <canvas class="holo-canvas" data-hologram="question" data-base="off" data-scale="1.34" data-speed="1.3" width="70" height="70" aria-hidden="true"></canvas>
+          </button>
+          <div><span>Coming soon</span><h3>Neat Commodity &amp; Finance Related Web App</h3></div>
+        </article>
+        <article>
+          <button type="button" class="holo-upcoming" data-holo-inspect="question" data-holo-context="Upcoming · Religious App" aria-label="Inspect upcoming project question mark hologram">
+            <canvas class="holo-canvas" data-hologram="question" data-base="off" data-scale="1.34" data-speed="1.15" width="70" height="70" aria-hidden="true"></canvas>
+          </button>
+          <div><span>Coming soon</span><h3>Cool Religious App That's Kinda Useless</h3></div>
+        </article>
+        <article>
+          <button type="button" class="holo-upcoming" data-holo-inspect="question" data-holo-context="Upcoming · Vibe Coded Game #769" aria-label="Inspect upcoming project question mark hologram">
+            <canvas class="holo-canvas" data-hologram="question" data-base="off" data-scale="1.34" data-speed="1.45" width="70" height="70" aria-hidden="true"></canvas>
+          </button>
+          <div><span>Coming soon</span><h3>Vibe Coded Game #769</h3></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="skills" class="wrap section">
+      <div class="section-head">
+        <h2>Skills &amp; Tools Preview</h2>
+        <span class="divider"></span>
+      </div>
+      <p class="section-note">Hologram tile placed to the left of the steel-blue divider bar for every skill category. Click any tile to open the interactive inspect dialog.</p>
+
+      <dl class="skills skills-holo">
+        <div>
+          <button type="button" class="holo-skill-tile" data-holo-inspect="code" data-holo-context="Skill · Web development" aria-label="Inspect Web development code hologram">
+            <canvas class="holo-canvas" data-hologram="code" data-base="off" data-scale="1.95" width="78" height="78" aria-hidden="true"></canvas>
+          </button>
+          <dt>Web development</dt>
+          <dd>Python · Flask · PHP · JavaScript · Node.js · HTML · CSS · React · React Native</dd>
+        </div>
+        <div>
+          <button type="button" class="holo-skill-tile" data-holo-inspect="database" data-holo-context="Skill · Databases" aria-label="Inspect Databases drum hologram">
+            <canvas class="holo-canvas" data-hologram="database" data-base="off" data-scale="1.95" width="78" height="78" aria-hidden="true"></canvas>
+          </button>
+          <dt>Databases</dt>
+          <dd>PostgreSQL · MySQL · SQL Server · Databricks · Oracle · MongoDB</dd>
+        </div>
+        <div>
+          <button type="button" class="holo-skill-tile" data-holo-inspect="plot" data-holo-context="Skill · Data science" aria-label="Inspect Data science plot hologram">
+            <canvas class="holo-canvas" data-hologram="plot" data-base="off" data-scale="1.92" width="78" height="78" aria-hidden="true"></canvas>
+          </button>
+          <dt>Data science</dt>
+          <dd>pandas · NumPy · Matplotlib · Classification and regression · Model validation</dd>
+        </div>
+        <div>
+          <button type="button" class="holo-skill-tile" data-holo-inspect="gear" data-holo-context="Skill · Automation &amp; testing" aria-label="Inspect Automation gear hologram">
+            <canvas class="holo-canvas" data-hologram="gear" data-base="off" data-scale="1.95" width="78" height="78" aria-hidden="true"></canvas>
+          </button>
+          <dt>Automation &amp; testing</dt>
+          <dd>Python scripting · Selenium · Beautiful Soup · Unit and integration tests</dd>
+        </div>
+        <div>
+          <button type="button" class="holo-skill-tile" data-holo-inspect="server" data-holo-context="Skill · Infrastructure" aria-label="Inspect Infrastructure server hologram">
+            <canvas class="holo-canvas" data-hologram="server" data-base="off" data-scale="1.95" width="78" height="78" aria-hidden="true"></canvas>
+          </button>
+          <dt>Infrastructure</dt>
+          <dd>Linux · Docker · Git · AWS EC2 &amp; S3</dd>
+        </div>
+        <div>
+          <button type="button" class="holo-skill-tile" data-holo-inspect="robot" data-holo-context="Skill · AI Tools" aria-label="Inspect AI Tools robot hologram">
+            <canvas class="holo-canvas" data-hologram="robot" data-base="off" data-scale="1.95" width="78" height="78" aria-hidden="true"></canvas>
+          </button>
+          <dt>AI Tools</dt>
+          <dd>Codex · Cursor · Grok Bot · OpenBot · T3Code · Local models</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <a href="https://github.com/Niaev"><svg aria-hidden="true"><use href="#github"/></svg> GitHub</a>
+    <span class="carrier">SAMPLE LAB · <code>/sample</code></span>
+    <a href="#top">Back to top <svg class="up" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </footer>
+
+  <dialog id="holo-dialog" aria-labelledby="holo-dialog-title" aria-describedby="holo-dialog-summary">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <p id="holo-dialog-context" class="holo-dialog-context" hidden></p>
+    <h2 id="holo-dialog-title">Hologram</h2>
+    <p id="holo-dialog-summary"></p>
+    <div class="holo-stage holo-dialog-stage">
+      <span id="holo-dialog-tag" class="stage-tag">INSPECT · CUBE</span>
+      <canvas id="holo-inspect-canvas" class="holo-canvas" data-hologram="cube" data-interactive="drag" width="440" height="300" aria-label="Interactive 3D hologram inspector"></canvas>
+    </div>
+    <div class="holo-dialog-actions">
+      <button type="button" class="button primary" id="holo-dialog-ping">Ping</button>
+      <button type="button" class="button" id="holo-dialog-reset">Reset angle</button>
+      <span class="holo-dialog-hint">Drag to orbit · Esc to close</span>
+    </div>
+  </dialog>
+</body>
+</html>
