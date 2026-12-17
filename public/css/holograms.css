@@ -348,6 +348,25 @@
   color: #8fa9ba;
 }
 
+/* Secret dialog state & glitch transition overlays */
+#holo-dialog.holo-secret-revealed {
+  border-color: var(--accent);
+  box-shadow: 0 0 28px #58c2ff26, -2px 0 0 #42dbff3d, 2px 0 0 #ff4f4230;
+}
+#holo-dialog.holo-secret-revealed .stage-tag {
+  color: #dff4ff;
+}
+#holo-dialog .holo-dialog-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(transparent 18%, #182734e0 21%, #bde4ffbf 24%, transparent 46%),
+    url(../img/snow.svg);
+}
+
 /* Sample page layout & controls */
 .sample-hero {
   background:
@@ -586,10 +605,87 @@
   html:not([data-reduced-motion="sim"]) .holo-corner.pulsing {
     animation: holo-ping .32s steps(2);
   }
+  html:not([data-reduced-motion="sim"]) #holo-dialog.holo-glitch-out {
+    animation: holo-dialog-glitch-out .22s steps(2) both;
+  }
+  html:not([data-reduced-motion="sim"]) #holo-dialog.holo-glitch-in {
+    animation: holo-dialog-glitch-in .30s steps(2) both;
+  }
+  html:not([data-reduced-motion="sim"]) #holo-dialog:is(.holo-glitch-out, .holo-glitch-in) :is(h2, #holo-dialog-summary, #holo-dialog-context, .stage-tag) {
+    animation: holo-dialog-text-glitch .26s steps(2);
+  }
+  html:not([data-reduced-motion="sim"]) #holo-dialog:is(.holo-glitch-out, .holo-glitch-in) .holo-dialog-stage::after {
+    animation: holo-stage-snow .30s steps(6) both;
+  }
   @keyframes holo-ping {
     0% { filter: brightness(1.35) drop-shadow(-2.5px 0 0 #42dbff) drop-shadow(2.5px 0 0 #ff4f42) }
     50% { filter: brightness(1.2) drop-shadow(2.5px 0 0 #42dbff) drop-shadow(-2.5px 0 0 #ff4f42) }
     100% { filter: none }
+  }
+  @keyframes holo-dialog-glitch-out {
+    0% {
+      transform: translate(-4px, 0) skewX(-5deg);
+      box-shadow: -5px 0 0 #42dbffaa, 5px 0 0 #ff3b30aa;
+      filter: contrast(1.4) brightness(1.2);
+    }
+    40% {
+      transform: translate(5px, -2px) skewX(7deg);
+      box-shadow: 6px 0 0 #42dbffbb, -6px 0 0 #ff3b30bb;
+      clip-path: inset(5% 0 8% 0);
+      filter: contrast(1.65) saturate(1.4);
+      opacity: .84;
+    }
+    80% {
+      transform: translate(-6px, 2px) skewX(-9deg) scale(.985);
+      box-shadow: -7px 0 0 #42dbffcc, 7px 0 0 #ff3b30cc;
+      clip-path: inset(14% 0 12% 0);
+      filter: contrast(1.8) brightness(1.35);
+      opacity: .68;
+    }
+    100% {
+      transform: translate(3px, 0) skewX(6deg);
+      filter: contrast(1.7) brightness(1.3);
+      opacity: .72;
+    }
+  }
+  @keyframes holo-dialog-glitch-in {
+    0% {
+      transform: translate(6px, -2px) skewX(8deg) scale(.99);
+      box-shadow: 6px 0 0 #42dbffcc, -6px 0 0 #ff3b30cc;
+      clip-path: inset(8% 0 6% 0);
+      filter: contrast(1.6) brightness(1.32);
+      opacity: .76;
+    }
+    35% {
+      transform: translate(-4px, 1px) skewX(-5deg);
+      box-shadow: -4px 0 0 #42dbff99, 4px 0 0 #ff4f4299;
+      clip-path: inset(2% 0 3% 0);
+      filter: contrast(1.35) brightness(1.18);
+      opacity: .92;
+    }
+    70% {
+      transform: translate(2px, -.5px) skewX(2deg);
+      box-shadow: 2.5px 0 0 #42dbff66, -2.5px 0 0 #ff4f4266;
+      clip-path: inset(0);
+    }
+    100% {
+      transform: none;
+      clip-path: none;
+      filter: none;
+      opacity: 1;
+    }
+  }
+  @keyframes holo-dialog-text-glitch {
+    0% { transform: translate(-3px, 0) skewX(-6deg); text-shadow: -4px 0 #42dbff, 4px 0 #ff3b30 }
+    35% { transform: translate(3px, -.5px) skewX(6deg); text-shadow: 4px 0 #42dbff, -4px 0 #ff3b30; opacity: .78 }
+    70% { transform: translate(-1.5px, .5px) skewX(-2deg); text-shadow: -2px 0 #69ddff, 2px 0 #ff5e4d }
+    100% { transform: none; opacity: 1 }
+  }
+  @keyframes holo-stage-snow {
+    0% { opacity: .55; background-position: 0 -30%, 0 0 }
+    45% { opacity: .92; background-position: 0 35%, 140px 210px }
+    80% { opacity: .45; background-position: 0 85%, 260px 390px }
+    100% { opacity: 0; background-position: 0 120%, 340px 480px }
   }
 }
 

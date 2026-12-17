@@ -258,7 +258,7 @@
     return { base, bot, top };
   }
 
-  function addLimb(vertices, faces, edges, p0, p1, r0, r1, group = 'outer') {
+  function addLimb(vertices, faces, edges, p0, p1, r0, r1, group = 'outer', { capTop = false } = {}) {
     const dir = vecNormalize(vecSub(p1, p0));
     const ref = Math.abs(dir[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
     const u = vecNormalize(vecCross(dir, ref));
@@ -285,10 +285,98 @@
       const next = (i + 1) % 4;
       faces.push({ indices: [bot(i), bot(next), top(next), top(i)], group });
     }
+    if (capTop) {
+      faces.push({ indices: [top(0), top(1), top(2), top(3)], group });
+      for (let i = 0; i < 4; i++) {
+        edges.push({ a: top(i), b: top(i + 1), group });
+      }
+    }
     edges.push({ a: bot(0), b: top(0), group });
     edges.push({ a: bot(2), b: top(2), group });
     edges.push({ a: bot(1), b: top(1), group: 'inner' });
     edges.push({ a: bot(3), b: top(3), group: 'inner' });
+    return base;
+  }
+
+  function addGableRoof(vertices, faces, edges, {
+    cx = 0, cz = 0,
+    yBase, yPeak,
+    sx, sz,
+    group = 'outer'
+  }) {
+    const base = vertices.length;
+    const hx = sx * 0.5;
+    const hz = sz * 0.5;
+
+    vertices.push(
+      [cx - hx, yBase, cz + hz],
+      [cx + hx, yBase, cz + hz],
+      [cx, yPeak, cz + hz],
+      [cx - hx, yBase, cz - hz],
+      [cx + hx, yBase, cz - hz],
+      [cx, yPeak, cz - hz]
+    );
+
+    const roofFaces = [
+      [0, 1, 2],
+      [4, 3, 5],
+      [1, 4, 5, 2],
+      [3, 0, 2, 5],
+      [3, 4, 1, 0]
+    ];
+    for (const f of roofFaces) {
+      faces.push({ indices: f.map(i => base + i), group });
+    }
+
+    const roofEdges = [
+      [0, 1], [1, 2], [2, 0],
+      [3, 4], [4, 5], [5, 3],
+      [0, 3], [1, 4], [2, 5]
+    ];
+    for (const [a, b] of roofEdges) {
+      edges.push({ a: base + a, b: base + b, group });
+    }
+
+    return base;
+  }
+
+  function addSpire(vertices, faces, edges, {
+    cx = 0, cz = 0,
+    yBase, yApex,
+    sx, sz,
+    group = 'outer'
+  }) {
+    const base = vertices.length;
+    const hx = sx * 0.5;
+    const hz = sz * 0.5;
+
+    vertices.push(
+      [cx, yApex, cz],
+      [cx - hx, yBase, cz + hz],
+      [cx + hx, yBase, cz + hz],
+      [cx + hx, yBase, cz - hz],
+      [cx - hx, yBase, cz - hz]
+    );
+
+    const spireFaces = [
+      [0, 1, 2],
+      [0, 2, 3],
+      [0, 3, 4],
+      [0, 4, 1],
+      [1, 4, 3, 2]
+    ];
+    for (const f of spireFaces) {
+      faces.push({ indices: f.map(i => base + i), group });
+    }
+
+    const spireEdges = [
+      [0, 1], [0, 2], [0, 3], [0, 4],
+      [1, 2], [2, 3], [3, 4], [4, 1]
+    ];
+    for (const [a, b] of spireEdges) {
+      edges.push({ a: base + a, b: base + b, group });
+    }
+
     return base;
   }
 
@@ -1227,6 +1315,356 @@
     });
   }
 
+  function createCoinGeometry() {
+    // Classic standing minted coin with reeded edge, raised rim borders,
+    // obverse "1" numeral relief, and reverse diamond mint crest.
+    const vertices = [];
+    const faces = [];
+    const edges = [];
+
+    const segments = 16;
+    const rOuter = 0.78;
+    const rRim = 0.63;
+    const halfT = 0.105;
+
+    const frontBase = vertices.length;
+    for (let i = 0; i < segments; i++) {
+      const theta = (i / segments) * Math.PI * 2;
+      vertices.push([Math.cos(theta) * rOuter, Math.sin(theta) * rOuter, halfT]);
+    }
+    const backBase = vertices.length;
+    for (let i = 0; i < segments; i++) {
+      const theta = (i / segments) * Math.PI * 2;
+      vertices.push([Math.cos(theta) * rOuter, Math.sin(theta) * rOuter, -halfT]);
+    }
+
+    const f = i => frontBase + (i % segments);
+    const b = i => backBase + (i % segments);
+
+    // Front (+Z) and back (-Z) disc faces
+    faces.push({
+      indices: Array.from({ length: segments }, (_, i) => f(i)),
+      group: 'outer'
+    });
+    faces.push({
+      indices: Array.from({ length: segments }, (_, i) => b((segments - i) % segments)),
+      group: 'outer'
+    });
+
+    // Cylindrical milled rim quads + perimeter & reeded edge ribs
+    for (let i = 0; i < segments; i++) {
+      const next = (i + 1) % segments;
+      faces.push({ indices: [f(i), b(i), b(next), f(next)], group: 'outer' });
+      edges.push({ a: f(i), b: f(next), group: 'outer' });
+      edges.push({ a: b(i), b: b(next), group: 'outer' });
+      edges.push({ a: f(i), b: b(i), group: i % 2 === 0 ? 'outer' : 'inner' });
+    }
+
+    // Inner raised rim rings on both obverse and reverse faces
+    const frontRim = vertices.length;
+    for (let i = 0; i < segments; i++) {
+      const theta = (i / segments) * Math.PI * 2;
+      vertices.push([Math.cos(theta) * rRim, Math.sin(theta) * rRim, halfT + 0.015]);
+    }
+    const backRim = vertices.length;
+    for (let i = 0; i < segments; i++) {
+      const theta = (i / segments) * Math.PI * 2;
+      vertices.push([Math.cos(theta) * rRim, Math.sin(theta) * rRim, -(halfT + 0.015)]);
+    }
+    for (let i = 0; i < segments; i++) {
+      const next = (i + 1) % segments;
+      edges.push({ a: frontRim + i, b: frontRim + next, group: 'inner' });
+      edges.push({ a: backRim + i, b: backRim + next, group: 'inner' });
+    }
+
+    // Obverse (+Z) embossed "1" denomination relief
+    const stemIdx = addBox(vertices, faces, edges, {
+      cx: 0.02, cy: 0.02, cz: halfT + 0.025,
+      sx: 0.15, sy: 0.62, sz: 0.04,
+      group: 'dot'
+    });
+    addBox(vertices, faces, edges, {
+      cx: -0.09, cy: 0.22, cz: halfT + 0.025,
+      sx: 0.18, sy: 0.11, sz: 0.04,
+      rz: 0.52,
+      group: 'dot'
+    });
+    addBox(vertices, faces, edges, {
+      cx: 0.01, cy: -0.29, cz: halfT + 0.025,
+      sx: 0.42, sy: 0.11, sz: 0.04,
+      group: 'dot'
+    });
+
+    // Reverse (-Z) embossed mint diamond crest & inner boss
+    addBox(vertices, faces, edges, {
+      cx: 0, cy: 0, cz: -(halfT + 0.022),
+      sx: 0.42, sy: 0.42, sz: 0.036,
+      rz: Math.PI / 4,
+      group: 'dot'
+    });
+    addBox(vertices, faces, edges, {
+      cx: 0, cy: 0, cz: -(halfT + 0.032),
+      sx: 0.16, sy: 0.16, sz: 0.028,
+      group: 'inner'
+    });
+
+    return finalizeShape({
+      name: 'coin',
+      label: 'Coin',
+      summary: 'A coin! I wonder what material that coin is made of.',
+      vertices,
+      faces,
+      edges,
+      nodes: [f(0), f(4), f(8), f(12), stemIdx + 2, stemIdx + 3],
+      baseY: -0.96,
+      baseRadius: 0.72,
+      defaultAngles: { rx: 0.22, ry: -0.48, rz: 0.03 }
+    });
+  }
+
+  function createParishGeometry() {
+    // Small village parish / chapel with gabled nave, rear sanctuary apse,
+    // front bell tower with arched belfry openings, spire, and crowning cross.
+    const vertices = [];
+    const faces = [];
+    const edges = [];
+
+    // Stone plinth foundation
+    const plinthIdx = addBox(vertices, faces, edges, {
+      cx: 0, cy: -0.76, cz: -0.02,
+      sx: 0.92, sy: 0.10, sz: 1.24,
+      group: 'outer'
+    });
+
+    // Main nave body
+    addBox(vertices, faces, edges, {
+      cx: 0, cy: -0.45, cz: -0.06,
+      sx: 0.74, sy: 0.52, sz: 0.90,
+      group: 'outer'
+    });
+
+    // Pitched gabled roof over the nave
+    const roofIdx = addGableRoof(vertices, faces, edges, {
+      cx: 0, cz: -0.06,
+      yBase: -0.19, yPeak: 0.16,
+      sx: 0.84, sz: 0.96,
+      group: 'outer'
+    });
+
+    // Rear sanctuary apse & lower gable
+    addBox(vertices, faces, edges, {
+      cx: 0, cy: -0.50, cz: -0.58,
+      sx: 0.44, sy: 0.42, sz: 0.22,
+      group: 'outer'
+    });
+    addGableRoof(vertices, faces, edges, {
+      cx: 0, cz: -0.58,
+      yBase: -0.29, yPeak: -0.12,
+      sx: 0.48, sz: 0.24,
+      group: 'outer'
+    });
+
+    // Front bell tower rising above the entrance facade
+    addBox(vertices, faces, edges, {
+      cx: 0, cy: -0.12, cz: 0.36,
+      sx: 0.36, sy: 1.18, sz: 0.34,
+      group: 'outer'
+    });
+
+    // Entrance portal & illuminated belfry arches
+    addBox(vertices, faces, edges, {
+      cx: 0, cy: -0.56, cz: 0.54,
+      sx: 0.18, sy: 0.30, sz: 0.04,
+      group: 'dot'
+    });
+    addBox(vertices, faces, edges, {
+      cx: 0, cy: 0.30, cz: 0.54,
+      sx: 0.14, sy: 0.20, sz: 0.03,
+      group: 'dot'
+    });
+    addBox(vertices, faces, edges, {
+      cx: 0, cy: 0.30, cz: 0.18,
+      sx: 0.14, sy: 0.20, sz: 0.03,
+      group: 'inner'
+    });
+    addBox(vertices, faces, edges, {
+      cx: -0.19, cy: 0.30, cz: 0.36,
+      sx: 0.03, sy: 0.20, sz: 0.14,
+      group: 'dot'
+    });
+    addBox(vertices, faces, edges, {
+      cx: 0.19, cy: 0.30, cz: 0.36,
+      sx: 0.03, sy: 0.20, sz: 0.14,
+      group: 'dot'
+    });
+
+    // Side lancet windows along both nave walls
+    for (const zOff of [-0.26, 0.06]) {
+      addBox(vertices, faces, edges, {
+        cx: -0.38, cy: -0.42, cz: zOff,
+        sx: 0.03, sy: 0.22, sz: 0.11,
+        group: 'dot'
+      });
+      addBox(vertices, faces, edges, {
+        cx: 0.38, cy: -0.42, cz: zOff,
+        sx: 0.03, sy: 0.22, sz: 0.11,
+        group: 'dot'
+      });
+    }
+
+    // Steeple spire + glowing cross at the peak
+    const spireIdx = addSpire(vertices, faces, edges, {
+      cx: 0, cz: 0.36,
+      yBase: 0.47, yApex: 0.78,
+      sx: 0.40, sz: 0.38,
+      group: 'outer'
+    });
+    const crossIdx = addBox(vertices, faces, edges, {
+      cx: 0, cy: 0.88, cz: 0.36,
+      sx: 0.045, sy: 0.22, sz: 0.045,
+      group: 'dot'
+    });
+    addBox(vertices, faces, edges, {
+      cx: 0, cy: 0.91, cz: 0.36,
+      sx: 0.16, sy: 0.042, sz: 0.045,
+      group: 'dot'
+    });
+
+    return finalizeShape({
+      name: 'parish',
+      label: 'Small Parish',
+      summary: '... a... parish?',
+      vertices,
+      faces,
+      edges,
+      nodes: [spireIdx, crossIdx + 2, roofIdx + 2, roofIdx + 5, plinthIdx, plinthIdx + 1],
+      baseY: -0.92,
+      baseRadius: 0.82,
+      defaultAngles: { rx: 0.28, ry: -0.56, rz: 0.02 }
+    });
+  }
+
+  function createZombieHandGeometry() {
+    // Severed undead hand clawing upward: ragged wrist stump with exposed
+    // radius/ulna bone stubs, gnarled palm, and five crooked curled fingers.
+    const vertices = [];
+    const faces = [];
+    const edges = [];
+    const nodes = [];
+
+    // Ragged severed wrist stump
+    const wrist = addFrustum(vertices, faces, edges, {
+      cx: 0, cz: -0.04,
+      yBot: -0.78, yTop: -0.44,
+      rBot: 0.17, rTop: 0.21,
+      segments: 6, capBot: true, capTop: false,
+      drawBotRing: true, drawTopRing: true,
+      ribStep: 1, group: 'outer', ribGroup: 'outer'
+    });
+    nodes.push(wrist.bot(0), wrist.bot(3));
+
+    // Exposed severed forearm bone stubs (radius & ulna) jutting from the stump
+    const radiusBone = addFrustum(vertices, faces, edges, {
+      cx: -0.075, cz: -0.04,
+      yBot: -0.94, yTop: -0.74,
+      rBot: 0.055, rTop: 0.045,
+      segments: 5, capBot: true, capTop: false,
+      drawBotRing: true, drawTopRing: false,
+      ribStep: 2, group: 'dot', ribGroup: 'dot'
+    });
+    const ulnaBone = addFrustum(vertices, faces, edges, {
+      cx: 0.075, cz: -0.05,
+      yBot: -0.89, yTop: -0.74,
+      rBot: 0.048, rTop: 0.040,
+      segments: 5, capBot: true, capTop: false,
+      drawBotRing: true, drawTopRing: false,
+      ribStep: 2, group: 'dot', ribGroup: 'dot'
+    });
+    nodes.push(radiusBone.bot(0), ulnaBone.bot(2));
+
+    // Gnarled palm & bony knuckle ridge
+    addBox(vertices, faces, edges, {
+      cx: 0.01, cy: -0.18, cz: 0.00,
+      sx: 0.62, sy: 0.54, sz: 0.20,
+      rx: 0.10,
+      group: 'outer'
+    });
+    addBox(vertices, faces, edges, {
+      cx: 0.02, cy: 0.10, cz: 0.04,
+      sx: 0.66, sy: 0.14, sz: 0.21,
+      rx: 0.16,
+      group: 'outer'
+    });
+
+    // Subtle internal metacarpal bone lines inside the translucent palm
+    const metaBase = vertices.length;
+    vertices.push(
+      [0, -0.42, 0.01],
+      [-0.22, 0.08, 0.04],
+      [-0.06, 0.10, 0.04],
+      [0.12, 0.09, 0.04],
+      [0.26, 0.06, 0.03]
+    );
+    for (let i = 1; i <= 4; i++) {
+      edges.push({ a: metaBase, b: metaBase + i, group: 'inner' });
+    }
+
+    // Five crooked, clawing undead fingers (each built from 3 articulated phalanges)
+    const fingers = [
+      // Thumb: splayed left, hooking inward
+      [
+        { p0: [-0.28, -0.26, 0.04], p1: [-0.56, -0.10, 0.18], r0: 0.080, r1: 0.064, group: 'outer' },
+        { p0: [-0.56, -0.10, 0.18], p1: [-0.58, 0.12, 0.34], r0: 0.064, r1: 0.046, group: 'outer' },
+        { p0: [-0.58, 0.12, 0.34], p1: [-0.44, 0.22, 0.44], r0: 0.046, r1: 0.024, group: 'dot', capTop: true }
+      ],
+      // Index finger
+      [
+        { p0: [-0.24, 0.14, 0.06], p1: [-0.31, 0.46, 0.12], r0: 0.068, r1: 0.056, group: 'outer' },
+        { p0: [-0.31, 0.46, 0.12], p1: [-0.32, 0.69, 0.28], r0: 0.056, r1: 0.044, group: 'outer' },
+        { p0: [-0.32, 0.69, 0.28], p1: [-0.27, 0.72, 0.46], r0: 0.044, r1: 0.024, group: 'dot', capTop: true }
+      ],
+      // Middle finger (tallest claw)
+      [
+        { p0: [-0.06, 0.16, 0.06], p1: [-0.07, 0.54, 0.10], r0: 0.072, r1: 0.058, group: 'outer' },
+        { p0: [-0.07, 0.54, 0.10], p1: [-0.06, 0.80, 0.26], r0: 0.058, r1: 0.045, group: 'outer' },
+        { p0: [-0.06, 0.80, 0.26], p1: [-0.04, 0.82, 0.45], r0: 0.045, r1: 0.024, group: 'dot', capTop: true }
+      ],
+      // Ring finger (twisted slightly inward)
+      [
+        { p0: [0.13, 0.14, 0.05], p1: [0.18, 0.46, 0.14], r0: 0.066, r1: 0.052, group: 'outer' },
+        { p0: [0.18, 0.46, 0.14], p1: [0.16, 0.66, 0.31], r0: 0.052, r1: 0.040, group: 'outer' },
+        { p0: [0.16, 0.66, 0.31], p1: [0.11, 0.62, 0.47], r0: 0.040, r1: 0.022, group: 'dot', capTop: true }
+      ],
+      // Pinky finger (splayed & crooked)
+      [
+        { p0: [0.29, 0.10, 0.03], p1: [0.42, 0.34, 0.12], r0: 0.056, r1: 0.044, group: 'outer' },
+        { p0: [0.42, 0.34, 0.12], p1: [0.46, 0.49, 0.26], r0: 0.044, r1: 0.034, group: 'outer' },
+        { p0: [0.46, 0.49, 0.26], p1: [0.39, 0.47, 0.39], r0: 0.034, r1: 0.020, group: 'dot', capTop: true }
+      ]
+    ];
+
+    for (const segmentsList of fingers) {
+      let tipBase = 0;
+      for (const seg of segmentsList) {
+        tipBase = addLimb(vertices, faces, edges, seg.p0, seg.p1, seg.r0, seg.r1, seg.group, { capTop: Boolean(seg.capTop) });
+      }
+      nodes.push(tipBase + 4);
+    }
+
+    return finalizeShape({
+      name: 'zombie-hand',
+      label: 'Severed Zombie Hand',
+      summary: 'Zombie hand? Oh no, another zombie game?',
+      vertices,
+      faces,
+      edges,
+      nodes,
+      baseY: -0.98,
+      baseRadius: 0.68,
+      defaultAngles: { rx: 0.22, ry: -0.42, rz: 0.04 }
+    });
+  }
+
   const SHAPES = {
     cube: createCubeGeometry(),
     pyramid: createPyramidGeometry(),
@@ -1242,7 +1680,38 @@
     server: createServerGeometry(),
     robot: createRobotGeometry(),
     jequitiba: createJequitibaGeometry(),
-    araucaria: createAraucariaGeometry()
+    araucaria: createAraucariaGeometry(),
+    coin: createCoinGeometry(),
+    parish: createParishGeometry(),
+    'zombie-hand': createZombieHandGeometry()
+  };
+
+  // Hidden preview-dialog secrets unlocked by pinging specific upcoming "?" holograms
+  const UPCOMING_SECRETS = {
+    numismatics: {
+      pings: 47,
+      shape: 'coin',
+      context: 'Signal Intercepted · Upcoming Project',
+      title: 'Coin',
+      summary: 'A coin! I wonder what material that coin is made of.',
+      stageTag: 'SECRET · COIN'
+    },
+    religious: {
+      pings: 7,
+      shape: 'parish',
+      context: 'Signal Intercepted · Upcoming Project',
+      title: 'Small Parish',
+      summary: '... a... parish?',
+      stageTag: 'SECRET · PARISH'
+    },
+    game: {
+      pings: 5,
+      shape: 'zombie-hand',
+      context: 'Signal Intercepted · Upcoming Project',
+      title: 'Severed Zombie Hand',
+      summary: 'Zombie hand? Oh no, another zombie game?',
+      stageTag: 'SECRET · ZOMBIE HAND'
+    }
   };
 
   function getShapeGeometry(name) {
@@ -1692,7 +2161,7 @@
       } else if (c.dialog) {
         return false;
       }
-      return !c.isReducedMotion() || c.pulse > 0.01 || c.dragging;
+      return !c.isReducedMotion() || c.pulse > 0.01 || c.dragging || c.hasForcedGlitch();
     }
 
     function step(ts) {
@@ -1816,6 +2285,7 @@
     let lastPointer = null;
     let elapsed = 0;
     let glitchUntil = 0;
+    let forcedGlitchUntil = 0;
     let nextGlitchAt = 3.5 + Math.random() * 4.5;
 
     const controller = {
@@ -1827,6 +2297,9 @@
       get shape() { return shapeName; },
       isReducedMotion() {
         return forcedReducedMotion || motionQuery.matches;
+      },
+      hasForcedGlitch() {
+        return !controller.isReducedMotion() && elapsed < forcedGlitchUntil;
       },
       resize() {
         const rect = canvas.getBoundingClientRect();
@@ -1843,9 +2316,11 @@
         if (dialog && !dialog.open) return;
         const reduced = controller.isReducedMotion();
         const vhs = root.dataset.vhs === 'on';
+        const forceGlitch = !reduced && elapsed < forcedGlitchUntil;
         let glitchOffset = 0;
-        if (vhs && !reduced && elapsed < glitchUntil) {
-          glitchOffset = (Math.sin(elapsed * 90) > 0 ? 1 : -1) * (Math.min(width, height) <= 90 ? 1.4 : 2.5);
+        if (!reduced && (forceGlitch || (vhs && elapsed < glitchUntil))) {
+          const amp = forceGlitch ? 5.5 : (Math.min(width, height) <= 90 ? 1.4 : 2.5);
+          glitchOffset = (Math.sin(elapsed * 115) > 0 ? 1 : -1) * amp;
         }
 
         renderHologramFrame(ctx, width, height, shape, {
@@ -1853,7 +2328,7 @@
           ry: reduced ? shape.defaultAngles.ry : ry,
           rz: reduced ? shape.defaultAngles.rz : rz,
           time: elapsed,
-          vhs,
+          vhs: vhs || forceGlitch,
           reducedMotion: reduced,
           tone,
           pulse: controller.pulse,
@@ -1892,6 +2367,13 @@
         if (!controller.isReducedMotion()) {
           spinBoost = 3.4;
           glitchUntil = elapsed + 0.16;
+        }
+        scheduler.sync();
+      },
+      triggerGlitch(duration = 0.38) {
+        if (!controller.isReducedMotion()) {
+          forcedGlitchUntil = Math.max(forcedGlitchUntil, elapsed + duration);
+          spinBoost = Math.max(spinBoost, 5.2);
         }
         scheduler.sync();
       },
@@ -1995,17 +2477,90 @@
     const controller = api.controllers.find(c => c.canvas === canvas);
     if (!controller) return null;
 
-    function openInspect({ shape = 'cube', context = '', title = '', summary = '' } = {}) {
+    const secretPings = new Map();
+    let activeSecretKey = '';
+    let activeSecretRevealed = false;
+    let transitioning = false;
+    let transitionTimers = [];
+
+    function clearTransition() {
+      transitionTimers.forEach(id => clearTimeout(id));
+      transitionTimers = [];
+      transitioning = false;
+      dialog.classList.remove('holo-glitch-out', 'holo-glitch-in');
+    }
+
+    function applyDialogContent({ shape, context, title, summary, stageTag }) {
       const geom = getShapeGeometry(shape);
       if (titleEl) titleEl.textContent = title || geom.label;
       if (contextEl) {
-        contextEl.textContent = context;
+        contextEl.textContent = context || '';
         contextEl.hidden = !context;
       }
       if (summaryEl) summaryEl.textContent = summary || geom.summary;
-      if (stageTagEl) stageTagEl.textContent = `INSPECT · ${geom.name.toUpperCase()}`;
-
+      if (stageTagEl) stageTagEl.textContent = stageTag || `INSPECT · ${geom.name.toUpperCase()}`;
       controller.setShape(geom.name);
+      return geom;
+    }
+
+    function revealSecret(secretKey) {
+      const secret = UPCOMING_SECRETS[secretKey];
+      if (!secret || activeSecretRevealed || transitioning) return;
+
+      const commitReveal = () => {
+        activeSecretRevealed = true;
+        secretPings.set(secretKey, 0);
+        applyDialogContent({
+          shape: secret.shape,
+          context: secret.context,
+          title: secret.title,
+          summary: secret.summary,
+          stageTag: secret.stageTag
+        });
+        dialog.classList.add('holo-secret-revealed');
+        controller.triggerPulse();
+        controller.triggerGlitch(0.22);
+      };
+
+      if (controller.isReducedMotion()) {
+        commitReveal();
+        return;
+      }
+
+      clearTransition();
+      transitioning = true;
+      void dialog.offsetWidth;
+      dialog.classList.add('holo-glitch-out');
+      controller.triggerPulse();
+      controller.triggerGlitch(0.46);
+
+      const swapTimer = setTimeout(() => {
+        if (!dialog.open) {
+          clearTransition();
+          return;
+        }
+        commitReveal();
+        dialog.classList.remove('holo-glitch-out');
+        void dialog.offsetWidth;
+        dialog.classList.add('holo-glitch-in');
+      }, 210);
+
+      const finishTimer = setTimeout(() => {
+        dialog.classList.remove('holo-glitch-in');
+        transitioning = false;
+        transitionTimers = [];
+      }, 510);
+
+      transitionTimers.push(swapTimer, finishTimer);
+    }
+
+    function openInspect({ shape = 'cube', context = '', title = '', summary = '', secret = '' } = {}) {
+      clearTransition();
+      dialog.classList.remove('holo-secret-revealed');
+      activeSecretKey = (secret && UPCOMING_SECRETS[secret]) ? secret : '';
+      activeSecretRevealed = false;
+
+      applyDialogContent({ shape, context, title, summary });
       if (!dialog.open) {
         dialog.showModal();
       }
@@ -2015,13 +2570,31 @@
       controller.syncLoop();
     }
 
-    pingBtn?.addEventListener('click', () => controller.triggerPulse());
+    pingBtn?.addEventListener('click', () => {
+      if (transitioning) return;
+      if (activeSecretKey && !activeSecretRevealed) {
+        const secret = UPCOMING_SECRETS[activeSecretKey];
+        const nextCount = (secretPings.get(activeSecretKey) || 0) + 1;
+        secretPings.set(activeSecretKey, nextCount);
+        if (nextCount >= secret.pings) {
+          revealSecret(activeSecretKey);
+          return;
+        }
+        const remaining = secret.pings - nextCount;
+        if (remaining <= 2 || (secret.pings >= 20 && nextCount % 10 === 0)) {
+          controller.triggerGlitch(0.14);
+        }
+      }
+      controller.triggerPulse();
+    });
     resetBtn?.addEventListener('click', () => controller.resetPose());
 
     dialog.addEventListener('click', event => {
       if (event.target === dialog) dialog.close();
     });
     dialog.addEventListener('close', () => {
+      clearTransition();
+      dialog.classList.remove('holo-secret-revealed');
       controller.syncLoop();
     });
 
@@ -2039,7 +2612,8 @@
           shape,
           context: trigger.dataset.holoContext || '',
           title: trigger.dataset.holoTitle || '',
-          summary: trigger.dataset.holoSummary || ''
+          summary: trigger.dataset.holoSummary || '',
+          secret: trigger.dataset.holoSecret || ''
         });
       });
     });
@@ -2089,6 +2663,7 @@
 
   const exportsObject = {
     SHAPES,
+    UPCOMING_SECRETS,
     DEFAULT_SPIN_SPEED,
     getShapeGeometry,
     rotatePoint,
