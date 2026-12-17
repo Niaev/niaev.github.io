@@ -19,6 +19,38 @@
     return index;
   }
 
+  function readVhsPreference(storage) {
+    try {
+      return storage.getItem('vhs') !== 'off';
+    } catch {
+      // Local storage is optional.
+      return true;
+    }
+  }
+
+  function writeVhsPreference(storage, value) {
+    try {
+      storage.setItem('vhs', value);
+    } catch {
+      // Keep the preference for this page only.
+    }
+  }
+
+  function setupVhsToggle(root, button, storage) {
+    if (!button) return;
+    const applyState = enabled => {
+      root.dataset.vhs = enabled ? 'on' : 'off';
+      button.setAttribute('aria-pressed', String(enabled));
+    };
+
+    applyState(readVhsPreference(storage));
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      applyState(root.dataset.vhs !== 'on');
+      writeVhsPreference(storage, root.dataset.vhs);
+    });
+  }
+
   function setupMobileMenu(menu, nav, links) {
     if (!menu || !nav || !links.length) return;
     const closeMenu = () => menu.setAttribute('aria-expanded', 'false');
@@ -70,11 +102,13 @@
 
   if (typeof document !== 'undefined') {
     const root = document.documentElement;
+    const vhs = document.querySelector('#vhs');
     const menu = document.querySelector('#menu');
     const nav = document.querySelector('nav');
     const links = nav ? [...nav.querySelectorAll('a')] : [];
     const sections = links.map(link => document.querySelector(link.hash));
 
+    setupVhsToggle(root, vhs, window.localStorage);
     setupMobileMenu(menu, nav, links);
     setupSectionTracking(root, nav, links, sections);
   }

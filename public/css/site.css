@@ -64,7 +64,7 @@ header {
   z-index: 5;
   border-bottom: 1px solid var(--line);
 }
-.bar, .brand, nav, .button, .more, .actions, footer a, .email {
+.bar, .brand, nav, #vhs, .button, .more, .actions, footer a, .email {
   display: flex;
   align-items: center;
 }
@@ -72,11 +72,19 @@ header {
 .brand { font: 700 1.65rem/1 "Space Grotesk", sans-serif; letter-spacing: -.055em }
 .brand img { margin-right: 11px }
 .brand span { color: var(--accent) }
-nav { font: 500 .9rem/1.5 var(--mono); gap: clamp(20px, 3vw, 52px); color: var(--soft) }
+nav, #vhs { font: 500 .9rem/1.5 var(--mono) }
+nav { gap: clamp(20px, 3vw, 52px); color: var(--soft) }
 nav a { position: relative; padding-block: 10px }
 nav [aria-current] { color: var(--accent) }
 nav [aria-current]::before { content: "["; position: absolute; left: -.85em }
 nav [aria-current]::after { content: "]"; position: absolute; right: -.85em }
+#vhs { gap: 9px; color: var(--soft); padding-block: 10px }
+#vhs svg { width: 21px; height: 18px; stroke-width: 1.6 }
+#vhs:hover, #vhs[aria-pressed=true] svg { color: var(--accent) }
+.switch { display: flex; width: 32px; height: 18px; border: 1px solid; padding: 3px }
+.switch::before { content: ""; width: 10px; background: currentColor }
+[aria-pressed=true] .switch { background: var(--accent); border-color: var(--accent); justify-content: end }
+[aria-pressed=true] .switch::before { background: var(--bg) }
 #menu { display: none }
 
 .hero {
@@ -154,8 +162,53 @@ h1::after {
 .primary { background: var(--accent); color: #0e1b23; border-color: var(--accent) }
 .primary:hover { background: #b5e2ff; color: #10202a }
 
+/* The same fixed glass sits above the page or the browser's modal layer.
+   Moving it to the open dialog prevents double scanlines on the backdrop. */
+[data-vhs=on] :is(body, dialog, button, input) {
+  text-shadow: -1.1px 0 #57ddff78, 1.2px 0 #ff5e4d66, 0 0 7px #80cdff2b;
+}
+[data-vhs=on] :is(h2, h3, .brand) {
+  text-shadow: -1.75px -.25px #4ddbff9e, 1.85px .25px #ff594788, 0 0 10px #7fcaff38;
+}
+[data-vhs=on] h1 {
+  text-shadow: -3.2px -.4px #42dbffcf, 3.2px .4px #ff5342b8, 0 0 16px #7fcaff54;
+}
+[data-vhs=on] .button {
+  box-shadow: -1.5px 0 0 #4ddbff44, 1.5px 0 0 #ff59473d;
+}
+[data-vhs=on] :is(body:not(:has(dialog[open])), dialog[open])::after {
+  content: "";
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 44%, #01070d22 64%, #00060c5e 80%, #0004099e 92%, #000307c9 100%),
+    repeating-linear-gradient(transparent 0 2px, #02091324 2px 3px),
+    repeating-linear-gradient(90deg, #ff45220e 0 1px, #3aff9609 1px 2px, #3b88ff10 2px 3px),
+    url(../img/static.svg);
+  box-shadow: inset 0 0 min(12vmin, 96px) #00040866;
+}
 @media (prefers-reduced-motion: no-preference) {
   :root { scroll-behavior: smooth }
+  [data-vhs=on] :is(body:not(:has(dialog[open])), dialog[open])::before {
+    content: "";
+    position: fixed;
+    z-index: 19;
+    inset: 0 0 auto;
+    height: 14vh;
+    pointer-events: none;
+    background: linear-gradient(transparent, #a7dfff0e 76%, #abdfff07 78%, #00091411 80%, transparent);
+    animation: tracking 9s linear infinite;
+  }
+  [data-vhs=on] h1 { animation: chroma 7.5s steps(1) infinite }
+  @keyframes chroma {
+    0%, 93%, 100% { text-shadow: -3.2px -.4px #42dbffcf, 3.2px .4px #ff5342b8, 0 0 16px #7fcaff54 }
+    94% { text-shadow: -5.5px -.6px #42dbffe0, 4.8px .6px #ff4938cf, 0 0 18px #7fcaff66 }
+    96% { text-shadow: -2.2px .3px #42dbffc4, 5.2px -.4px #ff4938c4, 0 0 16px #7fcaff54 }
+    98% { text-shadow: -4.2px 0 #42dbffd4, 2.8px 0 #ff5342b8, 0 0 16px #7fcaff54 }
+  }
+  @keyframes tracking { from { transform: translateY(-100%) } to { transform: translateY(100vh) } }
 }
 /* Project index */
 .section { padding-block: clamp(40px, 4.2vw, 72px) 22px }
@@ -261,6 +314,8 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 @media (max-width: 740px) {
   .brand { font-size: 1.4rem }
   .brand img { width: 28px; height: 28px; margin-right: 8px }
+  #vhs { gap: 7px; font-size: .8125rem }
+  #vhs svg { width: 18px }
   nav { font-size: .8rem; gap: 0 22px }
   .hero { display: flex; flex-direction: column }
   .intro { padding: 48px 0 0; min-height: 0 }
