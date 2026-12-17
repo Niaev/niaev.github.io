@@ -159,7 +159,10 @@ nav [aria-current]::after { content: "]"; position: absolute; right: -.85em }
   letter-spacing: .13em;
   text-transform: uppercase;
 }
-.prompt span { font-size: 1.4em; line-height: 1 }
+.prompt span, #dead-drop { font-size: 1.4em; line-height: 1 }
+#dead-drop { padding: 4px 6px; margin: -4px -6px; color: var(--accent) }
+#dead-drop:hover, #dead-drop:focus-visible { color: white }
+#dead-drop:not([hidden]) + .prompt-mark { display: none }
 h1 {
   display: flex;
   align-items: baseline;
@@ -291,11 +294,14 @@ h1::after {
   nav a.glitching {
     animation: nav-glitch .28s steps(2);
   }
-  :is(.brand, nav a, #vhs, #menu, .button, .tuner button, .try-code, .mode-toggle button, .email, footer a, dialog form button, dialog .more):hover {
+  :is(.brand, nav a, #vhs, #menu, #dead-drop, .button, .tuner button, .try-code, .mode-toggle button, .email, footer a, dialog form button, dialog .more):hover {
     animation: glitch .26s steps(2);
   }
-  :is(.brand, nav a, #vhs, #menu, .button, .tuner button, .try-code, .mode-toggle button, .email, footer a, dialog form button, dialog .more):active {
+  :is(.brand, nav a, #vhs, #menu, #dead-drop, .button, .tuner button, .try-code, .mode-toggle button, .email, footer a, dialog form button, dialog .more):active {
     animation: corrupt .16s steps(2);
+  }
+  #cry2-output-wrap.decoded {
+    animation: upcoming-glitch .28s steps(2);
   }
   .cards article:hover .cover {
     animation: cover-glitch .28s steps(2);
@@ -487,6 +493,8 @@ dd { margin-top: 9px; color: var(--soft); font: .935rem/1.8 var(--mono); text-wr
 .email { width: fit-content; gap: 10px; font-size: clamp(1.125rem, 3vw, 2.25rem); font-weight: 600; margin-top: 6px }
 .email svg { width: .85em }
 footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; border-top: 1px solid var(--line); padding: 28px 0 }
+.carrier { font: 500 .8rem/1.5 var(--mono); color: #8c9ea9; letter-spacing: .04em }
+.carrier code { font: inherit; color: var(--soft) }
 
 /* Visual alphabet & cipher previews */
 dialog {
@@ -534,6 +542,10 @@ dialog label { display: block; margin-top: 14px }
   padding: 14px 16px;
   margin-bottom: 4px;
 }
+#cry2-output-wrap.decoded {
+  border-color: var(--accent);
+  background: #10202b;
+}
 .cry2-output-head {
   display: flex;
   align-items: center;
@@ -547,6 +559,7 @@ dialog label { display: block; margin-top: 14px }
   text-transform: uppercase;
   letter-spacing: .08em;
 }
+#cry2-output-wrap.decoded #cry2-output-label { color: var(--accent) }
 #cry2-output {
   display: block;
   min-height: 3.1em;
@@ -555,6 +568,7 @@ dialog label { display: block; margin-top: 14px }
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+#cry2-output-wrap.decoded #cry2-output { color: white }
 dialog input { display: block; background: var(--bg); padding: 10px; font: 1rem var(--mono); border: 1px solid var(--line); width: 100%; margin: 6px 0 }
 dialog small { display: block; color: var(--soft) }
 dialog .more { margin-top: 22px; width: fit-content }
@@ -621,6 +635,7 @@ dialog .more { margin-top: 22px; width: fit-content }
   .timeline span { font-size: .875rem }
   h3, dt { font-size: 1.18rem }
   dialog .more { font-size: .9rem }
+  .carrier { order: 1; width: 100%; text-align: center }
 }
 @media (max-width: 380px) {
   .section-head { flex-wrap: wrap; justify-content: space-between; gap: 8px }

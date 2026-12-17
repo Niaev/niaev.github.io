@@ -6,9 +6,11 @@
     Y_CODE,
     T_CODE,
     renderVisualCode,
+    CRY2_SECRET_CIPHER,
     cleanCry2,
     cry2Encrypt,
-    cry2Decrypt
+    cry2Decrypt,
+    verifyCry2Secret
   } = window.NiaevCiphers;
 
   function bindCleanedInput(field, getCleanFn, onChange) {
@@ -66,6 +68,7 @@
     const modes = dialog.querySelector('#cry2-modes');
     const encBtn = dialog.querySelector('#cry2-enc');
     const decBtn = dialog.querySelector('#cry2-dec');
+    const outputWrap = dialog.querySelector('#cry2-output-wrap');
     const outputLabel = dialog.querySelector('#cry2-output-label');
     const output = dialog.querySelector('#cry2-output');
     const flip = dialog.querySelector('#cry2-flip');
@@ -76,9 +79,24 @@
     const keyInput = dialog.querySelector('#cry2-key');
     const keyHint = dialog.querySelector('#cry2-key-hint');
     let mode = 'encrypt';
+    let secretMode = false;
 
     function update() {
       const key = keyInput.value;
+      if (secretMode) {
+        if (!key) {
+          outputWrap.classList.remove('decoded');
+          outputLabel.textContent = 'Intercepted ciphertext';
+          output.textContent = CRY2_SECRET_CIPHER;
+          return;
+        }
+        const { decoded, solved } = verifyCry2Secret(key);
+        outputWrap.classList.toggle('decoded', solved);
+        outputLabel.textContent = solved ? 'Signal decoded' : 'Decoded attempt';
+        output.textContent = decoded;
+        return;
+      }
+      outputWrap.classList.remove('decoded');
       const isEncrypt = mode === 'encrypt';
       outputLabel.textContent = isEncrypt ? 'Encrypted output' : 'Decrypted output';
       flip.firstChild.textContent = isEncrypt ? 'Send to Decrypt ' : 'Send to Encrypt ';
@@ -116,19 +134,30 @@
     bindCleanedInput(textInput, () => value => cleanCry2(value, mode === 'decrypt'), update);
     bindCleanedInput(keyInput, () => value => cleanCry2(value, false), update);
 
-    return function openCry2() {
-      title.textContent = 'cry2-web';
-      instructions.textContent = 'Combines each character with a repeating key using XOR over a 110-character alphabet. Overflow codes appear as 3-digit numbers.';
-      modes.hidden = false;
-      textWrap.hidden = false;
-      flip.hidden = false;
-      keyInput.placeholder = 'Enter key...';
-      keyHint.textContent = 'Up to 24 characters, no digits.';
-      textInput.value = 'Olá, mundo';
-      keyInput.value = 'chave';
-      setMode('encrypt');
+    return function openCry2(secret = false) {
+      secretMode = secret;
+      title.textContent = secret ? 'CH 00 · cry2-web' : 'cry2-web';
+      instructions.textContent = secret
+        ? 'An intercepted CH 00 transmission. Find the CH 00 key hidden elsewhere on this page and enter it below to decode.'
+        : 'Combines each character with a repeating key using XOR over a 110-character alphabet. Overflow codes appear as 3-digit numbers.';
+      modes.hidden = secret;
+      textWrap.hidden = secret;
+      flip.hidden = secret;
+      keyInput.placeholder = secret ? 'Enter CH 00 key...' : 'Enter key...';
+      keyHint.textContent = secret
+        ? 'Hint: look for CH 00 somewhere else on this page.'
+        : 'Up to 24 characters, no digits.';
+      if (secret) {
+        keyInput.value = '';
+        update();
+      } else {
+        textInput.value = 'Olá, mundo';
+        keyInput.value = 'chave';
+        setMode('encrypt');
+      }
       dialog.showModal();
-      textInput.select();
+      if (secret) keyInput.focus();
+      else textInput.select();
     };
   }
 
@@ -143,11 +172,13 @@
   const tryCry2 = document.querySelector('#try-cry2');
   const beacon = document.querySelector('#beacon');
   const moon = document.querySelector('#moon');
+  const deadDrop = document.querySelector('#dead-drop');
 
-  tryY.hidden = tryT.hidden = tryCry2.hidden = beacon.hidden = moon.hidden = false;
+  tryY.hidden = tryT.hidden = tryCry2.hidden = beacon.hidden = moon.hidden = deadDrop.hidden = false;
   tryY.addEventListener('click', () => openDemo(Y_CODE));
   tryT.addEventListener('click', () => openDemo(T_CODE));
-  tryCry2.addEventListener('click', () => openCry2());
+  tryCry2.addEventListener('click', () => openCry2(false));
   beacon.addEventListener('click', () => openDemo(Y_CODE, true));
   moon.addEventListener('click', () => openDemo(T_CODE, true));
+  deadDrop.addEventListener('click', () => openCry2(true));
 }());
