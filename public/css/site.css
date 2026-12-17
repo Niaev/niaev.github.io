@@ -250,13 +250,133 @@ h1::after {
     animation: tracking 9s linear infinite;
   }
   [data-vhs=on] h1 { animation: chroma 7.5s steps(1) infinite }
+  h1::after, .brand span { animation: cursor 1.3s steps(1) infinite }
+  /* Glitch and corruption bursts on interactive controls and scroll-selected nav links. */
+  nav a.glitching {
+    animation: nav-glitch .28s steps(2);
+  }
+  :is(.brand, nav a, #vhs, #menu, .button, .tuner button, .email, footer a):hover {
+    animation: glitch .26s steps(2);
+  }
+  :is(.brand, nav a, #vhs, #menu, .button, .tuner button, .email, footer a):active {
+    animation: corrupt .16s steps(2);
+  }
+  .cards article:hover .cover {
+    animation: cover-glitch .28s steps(2);
+  }
+  .cards article:hover h3 a {
+    animation: text-glitch .26s steps(2);
+  }
+  .upcoming article:hover {
+    animation: upcoming-glitch .26s steps(2);
+  }
+  .upcoming article:hover img {
+    animation: icon-glitch .28s steps(2);
+  }
+  .upcoming article:hover :is(h3, span) {
+    animation: text-glitch .26s steps(2);
+  }
+  .cards article:has(h3 a:active),
+  .upcoming article:active {
+    animation: card-corrupt .16s steps(2);
+  }
+  #vhs:hover .switch, #vhs:active .switch {
+    animation: switch-glitch .24s steps(2);
+  }
   @keyframes chroma {
     0%, 93%, 100% { text-shadow: -3.2px -.4px #42dbffcf, 3.2px .4px #ff5342b8, 0 0 16px #7fcaff54 }
     94% { text-shadow: -5.5px -.6px #42dbffe0, 4.8px .6px #ff4938cf, 0 0 18px #7fcaff66 }
     96% { text-shadow: -2.2px .3px #42dbffc4, 5.2px -.4px #ff4938c4, 0 0 16px #7fcaff54 }
     98% { text-shadow: -4.2px 0 #42dbffd4, 2.8px 0 #ff5342b8, 0 0 16px #7fcaff54 }
   }
+  @keyframes glitch {
+    0% {
+      transform: translate(-2px, 0) skewX(-5deg);
+      text-shadow: -3px 0 #42dbff, 3px 0 #ff4f42;
+      filter: brightness(1.18);
+    }
+    30% {
+      transform: translate(2.5px, -.5px) skewX(6deg);
+      text-shadow: 3px 0 #42dbff, -3px 0 #ff4f42;
+      opacity: .84;
+    }
+    60% {
+      transform: translate(-1.5px, .5px) skewX(-3deg);
+      text-shadow: -2.5px .5px #69ddff, 2.5px -.5px #ff5e4d;
+      filter: contrast(1.25);
+    }
+    85% {
+      transform: translate(1px, 0) skewX(1.5deg);
+      text-shadow: 1.5px 0 #42dbff, -1.5px 0 #ff4f42;
+    }
+    100% { transform: none; filter: none; opacity: 1 }
+  }
+  @keyframes corrupt {
+    0% {
+      transform: translate(3px, 1px) skewX(9deg) scale(.98);
+      text-shadow: -4px 0 #42dbff, 4px 0 #ff3b30;
+      filter: contrast(1.45) brightness(1.22);
+    }
+    45% {
+      transform: translate(-3px, -.5px) skewX(-8deg) scale(.99);
+      text-shadow: 4px -.5px #42dbff, -4px .5px #ff3b30;
+      opacity: .78;
+    }
+    100% { transform: translate(0, 1px); filter: none; opacity: 1 }
+  }
+  @keyframes text-glitch {
+    0% { text-shadow: -3px 0 #42dbff, 3px 0 #ff4f42 }
+    35% { text-shadow: 3px -.5px #42dbff, -3px .5px #ff4f42; opacity: .82 }
+    70% { text-shadow: -2px .5px #69ddff, 2px -.5px #ff5e4d }
+    100% { opacity: 1 }
+  }
+  @keyframes cover-glitch {
+    0% { filter: contrast(1.4) brightness(1.18) drop-shadow(-3px 0 0 #42dbff88) drop-shadow(3px 0 0 #ff4f4288); clip-path: inset(0 0 6% 0) }
+    35% { filter: contrast(1.55) saturate(1.35) hue-rotate(8deg); clip-path: inset(4% 0 0 0); opacity: .86 }
+    70% { filter: contrast(1.2) drop-shadow(2px 0 0 #42dbff66) drop-shadow(-2px 0 0 #ff4f4266); clip-path: inset(0) }
+    100% { filter: none; clip-path: none; opacity: 1 }
+  }
+  @keyframes card-corrupt {
+    0% { transform: translate(2px, 1px) skewX(1.2deg); filter: contrast(1.25) brightness(1.1) }
+    50% { transform: translate(-2px, 0) skewX(-1deg) }
+    100% { transform: none; filter: none }
+  }
+  @keyframes switch-glitch {
+    0% { box-shadow: -2.5px 0 #42dbff, 2.5px 0 #ff4f42; transform: skewX(-10deg) }
+    50% { box-shadow: 2.5px 0 #42dbff, -2.5px 0 #ff4f42; transform: skewX(8deg) }
+    100% { box-shadow: none; transform: none }
+  }
+  @keyframes nav-glitch {
+    0% {
+      transform: translate(-2.5px, 0) skewX(-7deg);
+      text-shadow: -3.5px 0 #42dbff, 3.5px 0 #ff4f42;
+      filter: brightness(1.22);
+    }
+    35% {
+      transform: translate(2.5px, -.5px) skewX(7deg);
+      text-shadow: 3px 0 #42dbff, -3px 0 #ff4f42;
+      opacity: .78;
+    }
+    70% {
+      transform: translate(-1.5px, .5px) skewX(-3deg);
+      text-shadow: -2px .5px #69ddff, 2px -.5px #ff5e4d;
+    }
+    100% { transform: none; filter: none; opacity: 1 }
+  }
+  @keyframes upcoming-glitch {
+    0% { transform: translate(-2px, 0) skewX(-1.5deg); filter: brightness(1.16) contrast(1.18) }
+    35% { transform: translate(2px, -.5px) skewX(1.8deg); opacity: .88 }
+    70% { transform: translate(-1px, .5px) skewX(-.8deg) }
+    100% { transform: none; filter: none; opacity: 1 }
+  }
+  @keyframes icon-glitch {
+    0% { filter: drop-shadow(-3px 0 0 #42dbff) drop-shadow(3px 0 0 #ff4f42); transform: translate(-2px, 0) skewX(-8deg) }
+    40% { filter: drop-shadow(3px -.5px 0 #42dbff) drop-shadow(-3px .5px 0 #ff4f42); transform: translate(2px, 0) skewX(8deg); opacity: .8 }
+    75% { filter: drop-shadow(-1.5px 0 0 #69ddff) drop-shadow(1.5px 0 0 #ff5e4d); transform: none }
+    100% { filter: none; transform: none; opacity: 1 }
+  }
   @keyframes tracking { from { transform: translateY(-100%) } to { transform: translateY(100vh) } }
+  @keyframes cursor { 65% { opacity: .32 } }
 }
 /* Project index */
 .section { padding-block: clamp(40px, 4.2vw, 72px) 22px }

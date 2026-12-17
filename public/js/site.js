@@ -102,21 +102,33 @@
   function setupSectionTracking(root, nav, links, sections) {
     if (!nav || !links.length) return;
 
-    function markSection() {
+    function markSection(animate = true) {
       const atBottom = window.scrollY + window.innerHeight >= root.scrollHeight - 2;
       const sectionTops = sections.map(section => section.getBoundingClientRect().top);
       const targetIndex = links.findIndex(link => link.hash === location.hash);
       const index = selectActiveSectionIndex(sectionTops, { atBottom, targetIndex });
       const active = links[index];
       if (!active || active.hasAttribute('aria-current')) return;
-      nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+      const previous = nav.querySelector('[aria-current]');
+      previous?.removeAttribute('aria-current');
+      previous?.classList.remove('glitching');
       active.setAttribute('aria-current', 'location');
+      if (animate) {
+        active.classList.remove('glitching');
+        void active.offsetWidth;
+        active.classList.add('glitching');
+      }
     }
 
-    window.addEventListener('scroll', markSection, { passive: true });
-    window.addEventListener('resize', markSection);
-    window.addEventListener('hashchange', markSection);
-    markSection();
+    const clearNavGlitch = event => {
+      if (event.animationName === 'nav-glitch') event.target.classList.remove('glitching');
+    };
+    nav.addEventListener('animationend', clearNavGlitch);
+    nav.addEventListener('animationcancel', clearNavGlitch);
+    window.addEventListener('scroll', () => markSection(true), { passive: true });
+    window.addEventListener('resize', () => markSection(false));
+    window.addEventListener('hashchange', () => markSection(true));
+    markSection(false);
   }
 
   function setupCoverTuner(root, vhsButton, mountains, nextRandom = Math.random) {
