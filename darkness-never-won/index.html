@@ -58,11 +58,49 @@
           aria-label="Interactive 3D hologram of a Latin crucifix with Jesus. Drag to orbit and inspect."
         ></canvas>
       </div>
-      <p id="sanctuary-message" class="sanctuary-message">He died for our sins.</p>
+      <div class="sanctuary-caption">
+        <p id="sanctuary-message" class="sanctuary-message">He died for our sins.</p>
+        <button
+          type="button"
+          id="sanctuary-info-btn"
+          class="sanctuary-info-btn"
+          aria-haspopup="dialog"
+          aria-controls="sanctuary-info-dialog"
+          aria-label="Learn the theology behind He died for our sins"
+          title="What does this mean?"
+        >?</button>
+      </div>
     </section>
     <noscript>
       <p class="sanctuary-message">He died for our sins.</p>
     </noscript>
   </main>
+
+  <dialog id="sanctuary-info-dialog" class="sanctuary-info-dialog" aria-labelledby="sanctuary-info-title">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <p class="holo-dialog-context">Sacred Scripture &amp; Catholic Teaching</p>
+    <h2 id="sanctuary-info-title">He died for our sins.</h2>
+    <p>In Christian belief, God created every person out of love to share in His own life. Sin is more than breaking a rule — it is turning away from God, the very source of life, wounding our communion with Him, with one another, and within ourselves. Left on our own, humanity could not mend that rupture.</p>
+    <p>Out of mercy, God did not leave the world in darkness. The eternal Son of God became truly human in Jesus Christ (the <em>Incarnation</em>), living a sinless life among us to reveal the Father's love.</p>
+    <p>On the Cross, Jesus freely offered His life in loving obedience to the Father. The Catholic Church teaches that this was not God punishing an innocent victim out of anger, but the Son willingly taking the weight of human sin and suffering upon Himself — reconciling humanity to God through one supreme act of self-giving love.</p>
+    <p>Three days later, Jesus rose from the dead. Together, His Passion, Death, and Resurrection (the <em>Paschal Mystery</em>) defeated the power of sin and death, opening the way to forgiveness, grace, and eternal life for all who turn to Him.</p>
+    <div class="sanctuary-sources">
+      <h3>Bible Verses</h3>
+      <ul>
+        <li><a href="https://bible.usccb.org/bible/1corinthians/15" target="_blank" rel="noopener noreferrer">1 Corinthians 15:3–4</a> — &ldquo;Christ died for our sins in accordance with the scriptures.&rdquo;</li>
+        <li><a href="https://bible.usccb.org/bible/john/3" target="_blank" rel="noopener noreferrer">John 3:16–17</a> — God sent His only Son out of love so the world might be saved through Him.</li>
+        <li><a href="https://bible.usccb.org/bible/romans/5" target="_blank" rel="noopener noreferrer">Romans 5:8</a> — &ldquo;While we were still sinners Christ died for us.&rdquo;</li>
+        <li><a href="https://bible.usccb.org/bible/isaiah/53" target="_blank" rel="noopener noreferrer">Isaiah 53:4–6</a> — The Suffering Servant pierced for our offenses.</li>
+        <li><a href="https://bible.usccb.org/bible/1peter/2" target="_blank" rel="noopener noreferrer">1 Peter 2:24</a> — &ldquo;He himself bore our sins in his body upon the cross.&rdquo;</li>
+      </ul>
+      <h3>Catholic Church Documents</h3>
+      <ul>
+        <li><a href="https://www.vatican.va/archive/ENG0015/__P1O.HTM" target="_blank" rel="noopener noreferrer">Catechism of the Catholic Church (CCC &sect;&sect; 599–623)</a> — <em>Jesus Died Crucified: Christ&rsquo;s Redemptive Death in God&rsquo;s Plan of Salvation</em>.</li>
+        <li><a href="https://www.vatican.va/archive/hist_councils/ii_vatican_council/documents/vat-ii_const_19651207_gaudium-et-spes_en.html" target="_blank" rel="noopener noreferrer">Second Vatican Council, <em>Gaudium et Spes</em> (&sect; 22)</a> — Christ the New Man and the Paschal Mystery.</li>
+        <li><a href="https://www.vatican.va/content/john-paul-ii/en/encyclicals/documents/hf_jp-ii_enc_04031979_redemptor-hominis.html" target="_blank" rel="noopener noreferrer">Pope St. John Paul II, <em>Redemptor Hominis</em> (&sect;&sect; 8–10)</a> — The mystery of Redemption.</li>
+        <li>Council of Trent, <em>Decree on Justification</em> (Session VI, Chapter VII, 1547) — Christ&rsquo;s Passion as the meritorious cause of justification.</li>
+      </ul>
+    </div>
+  </dialog>
 </body>
 </html>

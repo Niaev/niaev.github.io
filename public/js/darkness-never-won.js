@@ -22,7 +22,21 @@
     };
   }
 
+  function setupInfoDialog() {
+    const infoBtn = document.querySelector('#sanctuary-info-btn');
+    const infoDialog = document.querySelector('#sanctuary-info-dialog');
+    if (!infoBtn || !infoDialog?.showModal) return;
+
+    infoBtn.addEventListener('click', () => {
+      if (!infoDialog.open) infoDialog.showModal();
+    });
+    infoDialog.addEventListener('click', event => {
+      if (event.target === infoDialog) infoDialog.close();
+    });
+  }
+
   function runSequence() {
+    setupInfoDialog();
     const pointEl = document.querySelector('#light-point');
     const flashEl = document.querySelector('#light-flash');
     const revealEl = document.querySelector('#sanctuary-reveal');
