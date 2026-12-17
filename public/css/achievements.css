@@ -1,0 +1,515 @@
+/* Achievements page, bottom-right toast pop-up, header completion medal,
+   prize dialog, and /darkness-never-won secret page styles.
+   Shares palette, typography, and CRT/VHS tokens from public/css/site.css. */
+
+/* Header controls wrapper (keeps unlocked medal snugly to the left of #vhs) */
+.bar-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Unlocked 100% completion miniature rotating 3D medal in header */
+.header-medal {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  padding: 2px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2a2212cc 0%, #161c2299 58%, transparent 78%);
+  border: 1px solid #d4a85266;
+  box-shadow: 0 0 12px #f4c67028;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.header-medal:hover {
+  transform: scale(1.08);
+  border-color: #ffe29e;
+  box-shadow: 0 0 16px #f4c67052;
+}
+.header-medal:active { transform: scale(.96) }
+.header-medal:focus-visible { outline: 2px solid #ffe8b0; outline-offset: 4px }
+
+/* CH 00 bold snippet highlight */
+#cry2-output strong {
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: .01em;
+  text-shadow: 0 0 10px #8bccf488;
+}
+
+/* Bottom-right achievement pop-up toast (compact, non-inspectable trophy) */
+.ach-toast-host {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 30;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.ach-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(310px, calc(100vw - 32px));
+  padding: 10px 14px 10px 10px;
+  background: linear-gradient(120deg, #172734f5, #121a21f5);
+  border: 1px solid #6ba6cb;
+  box-shadow:
+    0 10px 28px #050c12d9,
+    0 0 18px #58c2ff29,
+    inset 0 -10px 16px -12px #8bccf488;
+  color: var(--text);
+  font-family: "Space Grotesk", sans-serif;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity .24s ease, transform .24s ease;
+}
+.ach-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.ach-toast.is-leaving {
+  opacity: 0;
+  transform: translateY(8px);
+}
+[data-vhs=on] .ach-toast {
+  box-shadow:
+    0 10px 28px #050c12d9,
+    -2px 0 0 #42dbff44,
+    2px 0 0 #ff4f4238,
+    inset 0 -10px 16px -12px #8bccf488;
+}
+.ach-toast-icon {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 56%, #183d5894, #0d161ee0 76%);
+  border: 1px solid #3c657e;
+  pointer-events: none;
+}
+.ach-toast-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ach-toast-title {
+  margin: 0 !important;
+  color: var(--text) !important;
+  font-size: .96rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -.015em;
+}
+.ach-toast-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  margin: 0 !important;
+  font: 500 .76rem/1.3 var(--mono);
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.ach-toast-link:hover {
+  color: #ffffff;
+}
+
+/* Achievements page layout (Steam-inspired vertical stack) */
+.ach-hero {
+  background:
+    radial-gradient(ellipse 64% 90% at 84% 36%, #1935494a, transparent 68%),
+    linear-gradient(180deg, #161f27 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--line);
+  padding-block: clamp(44px, 5vw, 68px) clamp(32px, 4vw, 44px);
+}
+.ach-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.ach-title {
+  font: 500 clamp(2.2rem, 5vw, 3.8rem)/1.05 var(--mono);
+  letter-spacing: -.055em;
+  margin: 10px 0 12px;
+  display: flex;
+  align-items: baseline;
+}
+.ach-title::after {
+  content: "";
+  display: inline-block;
+  margin-left: .12em;
+  width: .38em;
+  height: .12em;
+  background: var(--accent);
+}
+.ach-lead {
+  color: var(--soft);
+  max-width: 56ch;
+  font-size: 1.04rem;
+}
+
+/* Prize unlock banner shown once all achievements are completed */
+.prize-banner {
+  margin-bottom: 26px;
+  padding: 20px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: linear-gradient(115deg, #242116, #18232c 62%, var(--panel));
+  border: 1px solid #d4a85299;
+  box-shadow: 0 0 24px #f4c6701c, inset 0 0 22px #f4c6700d;
+}
+.prize-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.prize-banner-tag {
+  font: 500 .75rem/1.4 var(--mono);
+  color: #f4cc7c;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.prize-banner h3 {
+  font-size: 1.25rem;
+  color: #fff6de;
+}
+.prize-banner p {
+  color: var(--soft);
+  font-size: .96rem;
+}
+.prize-btn {
+  border-color: #e4ba66;
+  background: #e4ba66;
+  color: #14181c;
+}
+.prize-btn:hover {
+  border-color: #ffe3a3;
+  background: #ffe3a3;
+  color: #14181c;
+}
+
+/* Steam-style vertical achievement list */
+.ach-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ach-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  background: linear-gradient(108deg, #1b2833, var(--panel) 54%);
+  transition: border-color .18s ease, background .18s ease;
+}
+.ach-row.is-unlocked {
+  border-color: #4f7993;
+}
+.ach-row.is-unlocked:hover {
+  border-color: var(--accent);
+}
+.ach-row.is-locked {
+  background: #171d22;
+  border-color: #323c44;
+}
+.ach-icon {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #35586d;
+  background:
+    radial-gradient(circle at 50% 56%, #16385094 0%, #0d161ee6 76%),
+    repeating-linear-gradient(transparent 0 2px, #8bccf40a 2px 3px);
+  box-shadow: inset 0 -10px 14px -10px #70cbff77;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.ach-icon-unlocked:hover {
+  transform: scale(1.05);
+  border-color: var(--accent);
+  box-shadow: 0 0 14px #58c2ff34, inset 0 -12px 16px -10px #9bd8ffaa;
+}
+.ach-icon-unlocked:active { transform: scale(.97) }
+.ach-icon-unlocked:focus-visible { outline: 2px solid #c5ecff; outline-offset: 4px }
+.ach-icon-locked {
+  border-color: #2c353d;
+  background: radial-gradient(circle at 50% 56%, #1a212788 0%, #12171be6 78%);
+  box-shadow: none;
+  cursor: default;
+  opacity: .72;
+}
+.ach-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ach-name {
+  font-size: 1.2rem;
+  font-weight: 650;
+  letter-spacing: -.02em;
+  line-height: 1.3;
+  color: var(--text);
+}
+.ach-desc {
+  color: var(--soft);
+  font-size: .98rem;
+  line-height: 1.55;
+  max-width: 68ch;
+}
+.ach-row.is-locked .ach-name {
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 500;
+  color: #6c7d88;
+  letter-spacing: .04em;
+}
+.ach-row.is-locked .ach-desc {
+  font-family: var(--mono);
+  font-size: .88rem;
+  color: #5a6973;
+}
+.ach-inline-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ach-inline-link:hover {
+  color: #ffffff;
+}
+
+/* Prize medal dialog */
+#prize-dialog {
+  width: min(92vw, 540px);
+  border-color: #d4a85299;
+  box-shadow: 0 0 36px #f4c6701e;
+}
+.prize-dialog-tag {
+  font: 500 .76rem/1.4 var(--mono);
+  color: #f4cc7c;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin: 0 0 4px;
+}
+.prize-stage {
+  aspect-ratio: auto;
+  height: min(36vh, 280px);
+  border: 1px solid #8a7444;
+  background:
+    radial-gradient(circle at 50% 56%, #3a2e1470 0%, #0d151c 70%),
+    linear-gradient(transparent 95%, #d4a8521f 95%),
+    linear-gradient(90deg, transparent 95%, #d4a8521f 95%);
+  background-size: 100% 100%, 24px 24px, 24px 24px;
+  margin-bottom: 16px;
+}
+.prize-stage::before {
+  background:
+    linear-gradient(to right, #c79f4f 14px, transparent 14px) 0 0 / 100% 1.5px no-repeat,
+    linear-gradient(to bottom, #c79f4f 14px, transparent 14px) 0 0 / 1.5px 100% no-repeat,
+    linear-gradient(to left, #c79f4f 14px, transparent 14px) 100% 0 / 100% 1.5px no-repeat,
+    linear-gradient(to bottom, #c79f4f 14px, transparent 14px) 100% 0 / 1.5px 100% no-repeat,
+    linear-gradient(to right, #c79f4f 14px, transparent 14px) 0 100% / 100% 1.5px no-repeat,
+    linear-gradient(to top, #c79f4f 14px, transparent 14px) 0 100% / 1.5px 100% no-repeat,
+    linear-gradient(to left, #c79f4f 14px, transparent 14px) 100% 100% / 100% 1.5px no-repeat,
+    linear-gradient(to top, #c79f4f 14px, transparent 14px) 100% 100% / 1.5px 100% no-repeat;
+}
+.prize-stage .stage-tag {
+  color: #f4cc7c;
+}
+.prize-form {
+  float: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.prize-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: stretch;
+}
+.prize-form-row input {
+  flex: 1 1 220px;
+  margin: 0;
+}
+.prize-form-row .button {
+  width: auto;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: .88rem;
+  line-height: 1.35;
+}
+.prize-status {
+  display: block;
+  margin-top: 6px;
+  font: 500 .84rem/1.5 var(--mono);
+  color: #f4cc7c;
+}
+.prize-status a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prize-status a:hover { color: #ffffff }
+
+/* /darkness-never-won hidden page */
+.sanctuary-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #0d1217;
+}
+.sanctuary-main {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: calc(100dvh - var(--bar));
+  padding: 28px 20px 44px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.light-point {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+  transform: translate(-50%, -50%) scale(.15);
+  opacity: 0;
+  pointer-events: none;
+  box-shadow:
+    0 0 18px 8px #ffffff,
+    0 0 56px 24px #bfe9ff,
+    0 0 120px 48px #8bccf488;
+}
+.light-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, #ffffff 0%, #e8f7ff 45%, #b8e4ff 100%);
+}
+.sanctuary-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 560px;
+  opacity: 0;
+  transform: scale(.97);
+  transition: opacity .55s ease, transform .55s ease;
+  pointer-events: none;
+}
+.sanctuary-reveal.is-shown {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+.crucifix-stage {
+  position: relative;
+  width: min(86vw, 480px);
+  height: min(64vh, 500px);
+  min-height: 300px;
+  display: grid;
+  place-items: center;
+}
+.crucifix-stage::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, #bce8ff1c 0%, #8bccf408 46%, transparent 72%);
+}
+.crucifix-stage .holo-canvas {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.crucifix-stage .holo-canvas:active {
+  cursor: grabbing;
+}
+.sanctuary-message {
+  font: 500 clamp(1.15rem, 2.4vw, 1.55rem)/1.45 var(--mono);
+  letter-spacing: .04em;
+  color: #edf8ff;
+  text-align: center;
+  text-shadow: 0 0 18px #9ad8ff55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ach-title::after {
+    animation: cursor 1.3s steps(1) infinite;
+  }
+  .ach-icon-unlocked:hover,
+  .header-medal:hover {
+    animation: icon-glitch .26s steps(2);
+  }
+  .light-point.is-growing {
+    animation: sanctuary-point .8s cubic-bezier(.22, .85, .36, 1) forwards;
+  }
+  .light-flash.is-flashing {
+    animation: sanctuary-flash .46s cubic-bezier(.15, .85, .35, 1) forwards;
+  }
+  @keyframes sanctuary-point {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.1) }
+    30% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) }
+    85% { opacity: 1; transform: translate(-50%, -50%) scale(3.6) }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(8) }
+  }
+  @keyframes sanctuary-flash {
+    0% { opacity: 0 }
+    24% { opacity: .96 }
+    42% { opacity: .92 }
+    100% { opacity: 0 }
+  }
+}
+
+@media (max-width: 740px) {
+  .bar-controls { gap: 8px }
+  .header-medal { width: 36px; height: 36px }
+  .ach-toast-host { right: 12px; bottom: 12px }
+  .ach-row {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px;
+  }
+  .ach-icon { width: 68px; height: 68px }
+  .ach-name { font-size: 1.06rem }
+  .ach-desc { font-size: .92rem }
+  .prize-banner { padding: 16px }
+  .crucifix-stage {
+    width: min(92vw, 380px);
+    height: min(56vh, 410px);
+  }
+}
