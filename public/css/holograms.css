@@ -1,0 +1,776 @@
+/* 3D Rotating Hologram Elements, Inspect Dialog & /sample Lab Styles
+   Shares palette, typography, and CRT/VHS tokens from public/css/site.css. */
+
+/* Reusable hologram surfaces */
+.holo-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.holo-stage .holo-canvas {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.holo-stage .holo-canvas:active { cursor: grabbing }
+
+/* Clickable hologram badge placed in the bottom-right corner of project covers.
+   Defaults to the Floating Halo treatment; /sample can override via data-holo-frame. */
+.holo-corner {
+  position: absolute;
+  z-index: 2;
+  right: 8px;
+  bottom: 8px;
+  width: 80px;
+  height: 80px;
+  padding: 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--accent);
+  background: radial-gradient(circle, #07131de8 0%, #091722bf 48%, #09172200 76%);
+  transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.holo-corner::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px dashed #8bccf444;
+  pointer-events: none;
+  transition: border-color .18s ease, transform .2s ease;
+}
+.holo-corner.top-right {
+  top: 10px;
+  bottom: auto;
+}
+.holo-corner:hover { transform: scale(1.07) }
+.holo-corner:hover::after {
+  border-color: #a6e0ffaa;
+  transform: scale(1.06);
+}
+.holo-corner:active { transform: scale(.97) }
+.holo-corner:focus-visible { outline: 2px solid #c5ecff; outline-offset: 4px }
+
+/* Larger halo footprint for the wider 2-column "New & Interesting Projects" covers */
+#projects .holo-corner {
+  width: 98px;
+  height: 98px;
+  right: 12px;
+  bottom: 12px;
+  padding: 6px;
+}
+#projects .holo-corner::after { inset: 7px }
+
+/* Hero channel cover corner hologram, anchored right above the channel tuner */
+.holo-hero-corner {
+  width: 108px;
+  height: 108px;
+  bottom: 78px;
+  right: max(5%, (100% - 1200px) / 2);
+  padding: 6px;
+  z-index: 2;
+}
+.holo-hero-corner::after { inset: 7px }
+.hero:has(.scene.countryside) .holo-channel-sp,
+.hero:has(.scene:not(.countryside)) .holo-channel-ct { display: none }
+
+/* Optional /sample Frame Treatment: HUD — smoked glass chip + viewfinder brackets + emitter glow */
+[data-holo-frame="hud"] .holo-corner {
+  width: 64px;
+  height: 64px;
+  padding: 5px;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 50% 62%, #13364fb8 0%, #09151fd9 72%),
+    repeating-linear-gradient(transparent 0 2px, #8bccf40f 2px 3px);
+  border: 1px solid #4e809e85;
+  box-shadow:
+    0 6px 18px #050c12c4,
+    inset 0 0 14px #040b11cc,
+    inset 0 -10px 14px -10px #70cbff88;
+  backdrop-filter: blur(4px);
+}
+[data-holo-frame="hud"] .holo-corner:hover {
+  border-color: #9dd9fa;
+  box-shadow:
+    0 6px 22px #040b11db,
+    0 0 16px #58c2ff42,
+    inset 0 -12px 16px -10px #9dd9facc;
+}
+[data-holo-frame="hud"] .holo-corner::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, #8bccf4 10px, transparent 10px) 0 0 / 100% 2px no-repeat,
+    linear-gradient(to bottom, #8bccf4 10px, transparent 10px) 0 0 / 2px 100% no-repeat,
+    linear-gradient(to left, #8bccf4 10px, transparent 10px) 100% 0 / 100% 2px no-repeat,
+    linear-gradient(to bottom, #8bccf4 10px, transparent 10px) 100% 0 / 2px 100% no-repeat,
+    linear-gradient(to right, #8bccf4 10px, transparent 10px) 0 100% / 100% 2px no-repeat,
+    linear-gradient(to top, #8bccf4 10px, transparent 10px) 0 100% / 2px 100% no-repeat,
+    linear-gradient(to left, #8bccf4 10px, transparent 10px) 100% 100% / 100% 2px no-repeat,
+    linear-gradient(to top, #8bccf4 10px, transparent 10px) 100% 100% / 2px 100% no-repeat;
+}
+[data-holo-frame="hud"] .holo-corner::after {
+  inset: auto 14px 3px 14px;
+  height: 2px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, #96dafc, transparent);
+  opacity: .85;
+  transform: none;
+}
+
+/* Optional /sample Frame Treatment: Reticle — lighter tint, razor corner brackets */
+[data-holo-frame="reticle"] .holo-corner {
+  width: 64px;
+  height: 64px;
+  padding: 5px;
+  border-radius: 0;
+  background: radial-gradient(circle, #08131cb8 0%, #08131c66 70%, #08131c24 100%);
+  backdrop-filter: blur(2px);
+}
+[data-holo-frame="reticle"] .holo-corner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, #b6e6ff 11px, transparent 11px) 0 0 / 100% 1.5px no-repeat,
+    linear-gradient(to bottom, #b6e6ff 11px, transparent 11px) 0 0 / 1.5px 100% no-repeat,
+    linear-gradient(to left, #b6e6ff 11px, transparent 11px) 100% 0 / 100% 1.5px no-repeat,
+    linear-gradient(to bottom, #b6e6ff 11px, transparent 11px) 100% 0 / 1.5px 100% no-repeat,
+    linear-gradient(to right, #b6e6ff 11px, transparent 11px) 0 100% / 100% 1.5px no-repeat,
+    linear-gradient(to top, #b6e6ff 11px, transparent 11px) 0 100% / 1.5px 100% no-repeat,
+    linear-gradient(to left, #b6e6ff 11px, transparent 11px) 100% 100% / 100% 1.5px no-repeat,
+    linear-gradient(to top, #b6e6ff 11px, transparent 11px) 100% 100% / 1.5px 100% no-repeat;
+}
+[data-holo-frame="reticle"] .holo-corner::after { display: none }
+
+/* Optional /sample Warm Beacon contrast accent */
+[data-holo-tone="beacon"] .holo-corner::after { border-color: #ff958366 }
+[data-holo-tone="beacon"][data-holo-frame="hud"] .holo-corner::after {
+  background: linear-gradient(90deg, transparent, #ff9583, transparent);
+}
+[data-holo-tone="beacon"][data-holo-frame="hud"] .holo-corner {
+  border-color: #6b889c99;
+  box-shadow:
+    0 6px 18px #050c12c4,
+    inset 0 0 14px #040b11cc,
+    inset 0 -10px 14px -10px #ff8d7677;
+}
+
+/* Upcoming card 3D question mark slot (clickable button to open inspect dialog) */
+.holo-upcoming {
+  position: relative;
+  flex: none;
+  width: 74px;
+  height: 74px;
+  padding: 2px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 58%, #1638509e, #0c1720d4 76%),
+    repeating-linear-gradient(transparent 0 2px, #8bccf40d 2px 3px);
+  border: 1px solid #35586d;
+  box-shadow: inset 0 -10px 14px -10px #70cbff88;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.holo-upcoming::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, #6bb3dd 11px, transparent 11px) 0 0 / 100% 2px no-repeat,
+    linear-gradient(to bottom, #6bb3dd 11px, transparent 11px) 0 0 / 2px 100% no-repeat,
+    linear-gradient(to left, #6bb3dd 11px, transparent 11px) 100% 0 / 100% 2px no-repeat,
+    linear-gradient(to bottom, #6bb3dd 11px, transparent 11px) 100% 0 / 2px 100% no-repeat,
+    linear-gradient(to right, #6bb3dd 11px, transparent 11px) 0 100% / 100% 2px no-repeat,
+    linear-gradient(to top, #6bb3dd 11px, transparent 11px) 0 100% / 2px 100% no-repeat,
+    linear-gradient(to left, #6bb3dd 11px, transparent 11px) 100% 100% / 100% 2px no-repeat,
+    linear-gradient(to top, #6bb3dd 11px, transparent 11px) 100% 100% / 2px 100% no-repeat;
+}
+.holo-upcoming:hover {
+  transform: scale(1.05);
+  border-color: var(--accent);
+  box-shadow: 0 0 14px #58c2ff38, inset 0 -12px 16px -10px #9dd9fab8;
+}
+.holo-upcoming:active { transform: scale(.97) }
+.holo-upcoming:focus-visible { outline: 2px solid #c5ecff; outline-offset: 4px }
+
+/* Skills section layout: clickable hologram tile to the left of the steel-blue vertical bar */
+.skills.skills-holo {
+  gap: 24px 6%;
+}
+.skills.skills-holo > div {
+  border-left: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 18px;
+  align-items: start;
+}
+.skills.skills-holo > div > dt {
+  grid-column: 2;
+  grid-row: 1;
+  border-left: 2px solid #5482a1;
+  padding: 4px 0 0 20px;
+}
+.skills.skills-holo > div > dd {
+  grid-column: 2;
+  grid-row: 2;
+  border-left: 2px solid #5482a1;
+  margin-top: 0;
+  padding: 9px 0 4px 20px;
+}
+.holo-skill-tile {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: center;
+  position: relative;
+  width: 86px;
+  height: 86px;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 56%, #16354c7a 0%, #161f27e8 76%),
+    repeating-linear-gradient(transparent 0 2px, #8bccf40a 2px 3px);
+  border: 1px solid #304757;
+  box-shadow:
+    inset 0 0 0 3px #18222a,
+    inset 0 0 0 4px #3855687a,
+    inset 0 -10px 14px -10px #6ec9ff70;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.holo-skill-tile::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 8px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #8bccf49e, transparent);
+  pointer-events: none;
+}
+.holo-skill-tile:hover {
+  transform: scale(1.05);
+  border-color: var(--accent);
+  box-shadow:
+    0 0 14px #58c2ff30,
+    inset 0 0 0 4px #18222a,
+    inset 0 0 0 5px #6eb5de99,
+    inset 0 -12px 16px -10px #9bd8ffaa;
+}
+.holo-skill-tile:active { transform: scale(.97) }
+.holo-skill-tile:focus-visible { outline: 2px solid #c5ecff; outline-offset: 4px }
+
+/* Hologram Inspect Dialog (shares base dialog look & CRT glass from site.css) */
+#holo-dialog {
+  width: min(92vw, 520px);
+}
+.holo-dialog-context {
+  font: 500 .76rem/1.4 var(--mono);
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin: 0 0 4px;
+}
+#holo-dialog h2 {
+  font-size: clamp(1.45rem, 3vw, 1.85rem);
+}
+#holo-dialog-summary {
+  margin: 8px 0 16px;
+  font-size: .96rem;
+}
+.holo-stage {
+  position: relative;
+  aspect-ratio: 1.15;
+  background:
+    radial-gradient(circle at 50% 56%, #13314780 0%, #0d161e 68%),
+    linear-gradient(transparent 95%, #4b7c9c26 95%),
+    linear-gradient(90deg, transparent 95%, #4b7c9c26 95%);
+  background-size: 100% 100%, 24px 24px, 24px 24px;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.holo-dialog-stage {
+  aspect-ratio: auto;
+  height: min(38vh, 300px);
+  border: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+.holo-stage::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, #5186a7 14px, transparent 14px) 0 0 / 100% 1.5px no-repeat,
+    linear-gradient(to bottom, #5186a7 14px, transparent 14px) 0 0 / 1.5px 100% no-repeat,
+    linear-gradient(to left, #5186a7 14px, transparent 14px) 100% 0 / 100% 1.5px no-repeat,
+    linear-gradient(to bottom, #5186a7 14px, transparent 14px) 100% 0 / 1.5px 100% no-repeat,
+    linear-gradient(to right, #5186a7 14px, transparent 14px) 0 100% / 100% 1.5px no-repeat,
+    linear-gradient(to top, #5186a7 14px, transparent 14px) 0 100% / 1.5px 100% no-repeat,
+    linear-gradient(to left, #5186a7 14px, transparent 14px) 100% 100% / 100% 1.5px no-repeat,
+    linear-gradient(to top, #5186a7 14px, transparent 14px) 100% 100% / 1.5px 100% no-repeat;
+}
+.stage-tag {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  font: 500 .72rem/1 var(--mono);
+  color: #8ab7d1;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.holo-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.holo-dialog-actions .button {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: .86rem;
+}
+.holo-dialog-hint {
+  margin-left: auto;
+  font: 500 .76rem/1.4 var(--mono);
+  color: #8fa9ba;
+}
+
+/* Secret dialog state & glitch transition overlays */
+#holo-dialog.holo-secret-revealed {
+  border-color: var(--accent);
+  box-shadow: 0 0 28px #58c2ff26, -2px 0 0 #42dbff3d, 2px 0 0 #ff4f4230;
+}
+#holo-dialog.holo-secret-revealed .stage-tag {
+  color: #dff4ff;
+}
+#holo-dialog .holo-dialog-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(transparent 18%, #182734e0 21%, #bde4ffbf 24%, transparent 46%),
+    url(../img/snow.svg);
+}
+
+/* Sample page layout & controls */
+.sample-hero {
+  background:
+    radial-gradient(ellipse 68% 90% at 84% 40%, #1935494a, transparent 68%),
+    linear-gradient(180deg, #161f27 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--line);
+  padding-block: clamp(44px, 5vw, 72px) clamp(32px, 4vw, 48px);
+}
+.sample-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.sample-title {
+  font: 500 clamp(2.4rem, 5vw, 4rem)/1.05 var(--mono);
+  letter-spacing: -.055em;
+  margin: 10px 0 14px;
+  display: flex;
+  align-items: baseline;
+}
+.sample-title::after {
+  content: "";
+  display: inline-block;
+  margin-left: .12em;
+  width: .38em;
+  height: .12em;
+  background: var(--accent);
+}
+.sample-lead {
+  color: var(--soft);
+  max-width: 58ch;
+  font-size: 1.0625rem;
+}
+.sample-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  min-height: 44px;
+  border: 1px solid #607885;
+  background: #131c23;
+  font: 500 .86rem/1 var(--mono);
+  color: var(--soft);
+}
+.sample-back:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: #1a3142;
+}
+.sample-back svg { transform: rotate(180deg) }
+
+.lab-bar {
+  margin-top: 28px;
+  padding: 16px 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 26px;
+}
+.control-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.control-label {
+  font: 500 .74rem/1 var(--mono);
+  color: var(--soft);
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  margin-right: 4px;
+}
+.pill-group {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.pill-group button,
+.lab-toggle {
+  min-height: 34px;
+  padding: 0 12px;
+  font: 500 .8rem/1 var(--mono);
+  color: var(--soft);
+  border-right: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.pill-group button:last-child { border-right: 0 }
+.pill-group button[aria-pressed="true"],
+.lab-toggle[aria-pressed="true"] {
+  background: var(--accent);
+  color: #0e1b23;
+}
+.lab-toggle {
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.lab-toggle:hover,
+.pill-group button:hover:not([aria-pressed="true"]) {
+  color: var(--accent);
+  background: #1b2c38;
+}
+.lab-status {
+  margin-left: auto;
+  font: 500 .8rem/1.4 var(--mono);
+  color: var(--accent);
+  padding: 6px 11px;
+  border: 1px solid #35586d;
+  background: #111d26;
+  min-width: 240px;
+}
+.lab-status span { color: var(--soft) }
+
+.section-note {
+  color: var(--soft);
+  max-width: 72ch;
+  margin: -14px 0 26px;
+  font-size: .98rem;
+}
+.group-subhead {
+  font: 500 .82rem/1.4 var(--mono);
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin: 28px 0 14px;
+}
+.group-subhead:first-of-type { margin-top: 0 }
+
+/* Specimen cards */
+.specimens {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.specimens.four-up {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.specimen-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.specimen-card:hover { border-color: var(--accent) }
+.stage-controls {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 6px;
+}
+.stage-pulse-btn {
+  padding: 5px 10px;
+  border: 1px solid #497592;
+  background: #0c1720d9;
+  color: var(--accent);
+  font: 500 .72rem/1.2 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.stage-pulse-btn:hover {
+  border-color: var(--accent);
+  background: #173042;
+  color: white;
+}
+.specimen-meta {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+.specimen-meta h3 { font-size: 1.15rem }
+.specimen-meta p { color: var(--soft); font-size: .92rem }
+.specimen-hint {
+  margin-top: auto;
+  padding-top: 6px;
+  font: 500 .74rem/1.4 var(--mono);
+  color: #8fa9ba;
+}
+
+/* In-context cover demos on /sample */
+.cover-grid-sample {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.cover-sample-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.cover-sample-card:hover { border-color: var(--accent) }
+.cover-sample-card .cover { overflow: hidden }
+.cover-sample-card .description { padding: 16px 18px 18px }
+.cover-sample-card h3 {
+  font-size: 1.12rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cover-chip {
+  font: 500 .72rem/1.3 var(--mono);
+  color: var(--accent);
+  padding: 2px 7px;
+  border: 1px solid #36576d;
+  background: #162733;
+  text-transform: uppercase;
+}
+.cover-sample-card p {
+  margin-top: 7px;
+  font-size: .92rem;
+  color: var(--soft);
+}
+
+/* Glitch burst on hologram interaction when motion is enabled */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduced-motion="sim"]) .sample-title::after {
+    animation: cursor 1.3s steps(1) infinite;
+  }
+  html:not([data-reduced-motion="sim"]) .holo-corner:hover,
+  html:not([data-reduced-motion="sim"]) .holo-upcoming:hover,
+  html:not([data-reduced-motion="sim"]) .upcoming article:hover .holo-upcoming,
+  html:not([data-reduced-motion="sim"]) .holo-skill-tile:hover,
+  html:not([data-reduced-motion="sim"]) .stage-pulse-btn:hover,
+  html:not([data-reduced-motion="sim"]) .sample-back:hover {
+    animation: icon-glitch .26s steps(2);
+  }
+  html:not([data-reduced-motion="sim"]) .holo-corner.pulsing {
+    animation: holo-ping .32s steps(2);
+  }
+  html:not([data-reduced-motion="sim"]) #holo-dialog.holo-glitch-out {
+    animation: holo-dialog-glitch-out .22s steps(2) both;
+  }
+  html:not([data-reduced-motion="sim"]) #holo-dialog.holo-glitch-in {
+    animation: holo-dialog-glitch-in .30s steps(2) both;
+  }
+  html:not([data-reduced-motion="sim"]) #holo-dialog:is(.holo-glitch-out, .holo-glitch-in) :is(h2, #holo-dialog-summary, #holo-dialog-context, .stage-tag) {
+    animation: holo-dialog-text-glitch .26s steps(2);
+  }
+  html:not([data-reduced-motion="sim"]) #holo-dialog:is(.holo-glitch-out, .holo-glitch-in) .holo-dialog-stage::after {
+    animation: holo-stage-snow .30s steps(6) both;
+  }
+  @keyframes holo-ping {
+    0% { filter: brightness(1.35) drop-shadow(-2.5px 0 0 #42dbff) drop-shadow(2.5px 0 0 #ff4f42) }
+    50% { filter: brightness(1.2) drop-shadow(2.5px 0 0 #42dbff) drop-shadow(-2.5px 0 0 #ff4f42) }
+    100% { filter: none }
+  }
+  @keyframes holo-dialog-glitch-out {
+    0% {
+      transform: translate(-4px, 0) skewX(-5deg);
+      box-shadow: -5px 0 0 #42dbffaa, 5px 0 0 #ff3b30aa;
+      filter: contrast(1.4) brightness(1.2);
+    }
+    40% {
+      transform: translate(5px, -2px) skewX(7deg);
+      box-shadow: 6px 0 0 #42dbffbb, -6px 0 0 #ff3b30bb;
+      clip-path: inset(5% 0 8% 0);
+      filter: contrast(1.65) saturate(1.4);
+      opacity: .84;
+    }
+    80% {
+      transform: translate(-6px, 2px) skewX(-9deg) scale(.985);
+      box-shadow: -7px 0 0 #42dbffcc, 7px 0 0 #ff3b30cc;
+      clip-path: inset(14% 0 12% 0);
+      filter: contrast(1.8) brightness(1.35);
+      opacity: .68;
+    }
+    100% {
+      transform: translate(3px, 0) skewX(6deg);
+      filter: contrast(1.7) brightness(1.3);
+      opacity: .72;
+    }
+  }
+  @keyframes holo-dialog-glitch-in {
+    0% {
+      transform: translate(6px, -2px) skewX(8deg) scale(.99);
+      box-shadow: 6px 0 0 #42dbffcc, -6px 0 0 #ff3b30cc;
+      clip-path: inset(8% 0 6% 0);
+      filter: contrast(1.6) brightness(1.32);
+      opacity: .76;
+    }
+    35% {
+      transform: translate(-4px, 1px) skewX(-5deg);
+      box-shadow: -4px 0 0 #42dbff99, 4px 0 0 #ff4f4299;
+      clip-path: inset(2% 0 3% 0);
+      filter: contrast(1.35) brightness(1.18);
+      opacity: .92;
+    }
+    70% {
+      transform: translate(2px, -.5px) skewX(2deg);
+      box-shadow: 2.5px 0 0 #42dbff66, -2.5px 0 0 #ff4f4266;
+      clip-path: inset(0);
+    }
+    100% {
+      transform: none;
+      clip-path: none;
+      filter: none;
+      opacity: 1;
+    }
+  }
+  @keyframes holo-dialog-text-glitch {
+    0% { transform: translate(-3px, 0) skewX(-6deg); text-shadow: -4px 0 #42dbff, 4px 0 #ff3b30 }
+    35% { transform: translate(3px, -.5px) skewX(6deg); text-shadow: 4px 0 #42dbff, -4px 0 #ff3b30; opacity: .78 }
+    70% { transform: translate(-1.5px, .5px) skewX(-2deg); text-shadow: -2px 0 #69ddff, 2px 0 #ff5e4d }
+    100% { transform: none; opacity: 1 }
+  }
+  @keyframes holo-stage-snow {
+    0% { opacity: .55; background-position: 0 -30%, 0 0 }
+    45% { opacity: .92; background-position: 0 35%, 140px 210px }
+    80% { opacity: .45; background-position: 0 85%, 260px 390px }
+    100% { opacity: 0; background-position: 0 120%, 340px 480px }
+  }
+}
+
+html[data-reduced-motion="sim"] *,
+html[data-reduced-motion="sim"] *::before,
+html[data-reduced-motion="sim"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (max-width: 1100px) {
+  .specimens.four-up {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #projects .holo-corner {
+    width: 84px;
+    height: 84px;
+  }
+  .holo-hero-corner {
+    width: 94px;
+    height: 94px;
+    bottom: 76px;
+  }
+  .holo-upcoming {
+    width: 62px;
+    height: 62px;
+  }
+  .skills.skills-holo > div {
+    grid-template-columns: 74px minmax(0, 1fr);
+    column-gap: 14px;
+  }
+  .holo-skill-tile {
+    width: 74px;
+    height: 74px;
+  }
+}
+
+@media (max-width: 1020px) {
+  .specimens,
+  .cover-grid-sample {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab-status { margin-left: 0; width: 100% }
+}
+
+@media (max-width: 740px) {
+  .specimens,
+  .specimens.four-up,
+  .cover-grid-sample {
+    grid-template-columns: 1fr;
+  }
+  .holo-corner {
+    width: 62px;
+    height: 62px;
+    right: 8px;
+    bottom: 8px;
+  }
+  #projects .holo-corner {
+    width: 74px;
+    height: 74px;
+  }
+  .holo-hero-corner {
+    width: 78px;
+    height: 78px;
+    bottom: 64px;
+    right: 5%;
+  }
+  .skills.skills-holo > div {
+    grid-template-columns: 68px minmax(0, 1fr);
+  }
+  .holo-skill-tile {
+    width: 68px;
+    height: 68px;
+  }
+  [data-holo-frame="hud"] .holo-corner,
+  [data-holo-frame="reticle"] .holo-corner {
+    width: 56px;
+    height: 56px;
+  }
+  .holo-upcoming {
+    width: 58px;
+    height: 58px;
+  }
+  .holo-dialog-hint {
+    margin-left: 0;
+    width: 100%;
+  }
+}
