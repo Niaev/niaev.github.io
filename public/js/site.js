@@ -237,12 +237,17 @@
     const menu = document.querySelector('#menu');
     const nav = document.querySelector('nav');
     const links = nav ? [...nav.querySelectorAll('a')] : [];
-    const sections = links.map(link => document.querySelector(link.hash));
+    const trackedPairs = links
+      .filter(link => link.hash && link.pathname === location.pathname)
+      .map(link => [link, document.querySelector(link.hash)])
+      .filter(([, section]) => Boolean(section));
+    const trackedLinks = trackedPairs.map(([link]) => link);
+    const sections = trackedPairs.map(([, section]) => section);
     const mountains = document.querySelector('#mountains');
 
     setupVhsToggle(root, vhs, window.localStorage);
     setupMobileMenu(menu, nav, links);
-    setupSectionTracking(root, nav, links, sections);
+    setupSectionTracking(root, nav, trackedLinks, sections);
     setupCoverTuner(root, vhs, mountains);
   }
 }());

@@ -30,7 +30,10 @@ const ALL_SHAPE_NAMES = [
   'araucaria',
   'coin',
   'parish',
-  'zombie-hand'
+  'zombie-hand',
+  'trophy',
+  'crucifix',
+  'medal'
 ];
 
 function createMockCtx() {
@@ -56,7 +59,7 @@ function createMockCtx() {
   };
 }
 
-test('all 18 hologram geometries have valid indices, non-degenerate unit normals, and metadata', () => {
+test('all 21 hologram geometries have valid indices, non-degenerate unit normals, and metadata', () => {
   assert.equal(Object.keys(SHAPES).length, ALL_SHAPE_NAMES.length);
   assert.ok(DEFAULT_SPIN_SPEED >= 1.2);
 
@@ -123,6 +126,11 @@ test('extruded ribbon shapes (question, code, gear) have consistent outward fron
   const coin = SHAPES.coin;
   assert.ok(faceNormal(coin.vertices, coin.faces[0].indices)[2] > 0.99);
   assert.ok(faceNormal(coin.vertices, coin.faces[1].indices)[2] < -0.99);
+
+  // Medal disc: face 0 is obverse (+Z), face 1 is reverse (-Z)
+  const medal = SHAPES.medal;
+  assert.ok(faceNormal(medal.vertices, medal.faces[0].indices)[2] > 0.99);
+  assert.ok(faceNormal(medal.vertices, medal.faces[1].indices)[2] < -0.99);
 });
 
 test('UPCOMING_SECRETS maps numismatics, religious, and game slots to their thresholds and secret models', () => {
@@ -166,19 +174,27 @@ test('projectPoint centers origin and scales closer vertices larger than farther
   assert.ok(near.scale > far.scale);
 });
 
-test('resolvePalette returns distinct palettes for ice and beacon tones', () => {
+test('resolvePalette returns distinct palettes for ice, beacon, off, gold, and radiant tones', () => {
   const ice = resolvePalette('ice');
   const beacon = resolvePalette('beacon');
+  const off = resolvePalette('off');
+  const gold = resolvePalette('gold');
+  const radiant = resolvePalette('radiant');
+
   assert.notEqual(ice.innerEdge, beacon.innerEdge);
   assert.notEqual(ice.baseRing, beacon.baseRing);
+  assert.equal(Boolean(off.unlit), true);
+  assert.notEqual(gold.frontEdge, ice.frontEdge);
+  assert.equal(radiant.frontEdge, '#ffffff');
 });
 
-test('renderHologramFrame draws all 18 shapes across VHS, tone, pulse, and compact modes', () => {
+test('renderHologramFrame draws all 21 shapes across VHS, tone, pulse, compact, and off modes', () => {
   for (const name of ALL_SHAPE_NAMES) {
     const shape = getShapeGeometry(name);
     for (const opts of [
       { width: 320, height: 278, vhs: true, tone: 'ice', pulse: 0.7, reducedMotion: false },
-      { width: 60, height: 60, vhs: false, tone: 'beacon', pulse: 0, reducedMotion: true }
+      { width: 60, height: 60, vhs: false, tone: 'beacon', pulse: 0, reducedMotion: true },
+      { width: 76, height: 76, vhs: true, tone: 'off', pulse: 0, reducedMotion: true }
     ]) {
       const ctx = createMockCtx();
       renderHologramFrame(ctx, opts.width, opts.height, shape, {

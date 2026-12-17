@@ -9,8 +9,10 @@
   <link rel="icon" href="public/img/terminal.svg" type="image/svg+xml">
   <link rel="stylesheet" href="public/css/site.css">
   <link rel="stylesheet" href="public/css/holograms.css">
+  <link rel="stylesheet" href="public/css/achievements.css">
   <script src="public/js/site.js" defer></script>
   <script src="public/js/holograms.js" defer></script>
+  <script src="public/js/achievements.js" defer></script>
   <script src="public/js/ciphers.js" defer></script>
   <script src="public/js/visual-codes.js" defer></script>
 </head>
@@ -33,10 +35,12 @@
         <a href="#experience">Experience</a>
         <a href="#contact">Contact</a>
       </nav>
-      <button hidden id="vhs" aria-pressed="true" aria-label="VHS effects">
-        <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M1 2h22v14H1zM5 16l1-4h12l1 4"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><path d="M9 7h6"/></svg>
-        VHS <span class="switch"></span>
-      </button>
+      <div class="bar-controls">
+        <button hidden id="vhs" aria-pressed="true" aria-label="VHS effects">
+          <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M1 2h22v14H1zM5 16l1-4h12l1 4"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><path d="M9 7h6"/></svg>
+          VHS <span class="switch"></span>
+        </button>
+      </div>
       <button hidden id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg>
       </button>
@@ -259,6 +263,7 @@
       <div class="section-head"><h2>Contact</h2><span class="divider"></span></div>
       <p>Have a project in mind or a cipher to share?</p>
       <a class="email" href="mailto:tiago.neiva@tutanota.com">tiago.neiva@tutanota.com <svg aria-hidden="true"><use href="#external"/></svg></a>
+      <p id="global-counter" class="mystery-counter" hidden>this number counts something: <code id="global-counter-value">0</code></p>
     </section>
   </main>
   <footer class="wrap">

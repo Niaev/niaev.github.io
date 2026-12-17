@@ -13,6 +13,33 @@
     verifyCry2Secret
   } = window.NiaevCiphers;
 
+  const CRY2_HIGHLIGHT_SNIPPET = 'darkness never won';
+
+  function emitSecretFound(id) {
+    document.dispatchEvent(new CustomEvent('niaev:secret-found', {
+      detail: { id }
+    }));
+  }
+
+  function renderCry2Output(outputEl, text, highlightSnippet = false) {
+    outputEl.textContent = '';
+    if (!highlightSnippet) {
+      outputEl.textContent = text;
+      return;
+    }
+    const idx = text.toLowerCase().indexOf(CRY2_HIGHLIGHT_SNIPPET);
+    if (idx === -1) {
+      outputEl.textContent = text;
+      return;
+    }
+    const end = idx + CRY2_HIGHLIGHT_SNIPPET.length;
+    if (idx > 0) outputEl.appendChild(document.createTextNode(text.slice(0, idx)));
+    const strong = document.createElement('strong');
+    strong.textContent = text.slice(idx, end);
+    outputEl.appendChild(strong);
+    if (end < text.length) outputEl.appendChild(document.createTextNode(text.slice(end)));
+  }
+
   function bindCleanedInput(field, getCleanFn, onChange) {
     field.addEventListener('input', () => {
       const { value, caret } = cleanWithCaret(field.value, field.selectionStart, getCleanFn());
@@ -46,7 +73,7 @@
       input.select();
     });
 
-    return function openDemo(code, secret = false) {
+    return function openDemo(code, secret = false, achievementId = '') {
       activeCode = code;
       title.textContent = code.title;
       instructions.textContent = code.instructions;
@@ -57,8 +84,12 @@
       input.value = secret ? code.secret : code.example;
       draw(input.value);
       dialog.showModal();
-      if (secret) reveal.focus();
-      else input.select();
+      if (secret) {
+        reveal.focus();
+        if (achievementId) emitSecretFound(achievementId);
+      } else {
+        input.select();
+      }
     };
   }
 
@@ -93,7 +124,8 @@
         const { decoded, solved } = verifyCry2Secret(key);
         outputWrap.classList.toggle('decoded', solved);
         outputLabel.textContent = solved ? 'Signal decoded' : 'Decoded attempt';
-        output.textContent = decoded;
+        renderCry2Output(output, decoded, solved);
+        if (solved) emitSecretFound('channel-00');
         return;
       }
       outputWrap.classList.remove('decoded');
@@ -178,7 +210,7 @@
   tryY.addEventListener('click', () => openDemo(Y_CODE));
   tryT.addEventListener('click', () => openDemo(T_CODE));
   tryCry2.addEventListener('click', () => openCry2(false));
-  beacon.addEventListener('click', () => openDemo(Y_CODE, true));
-  moon.addEventListener('click', () => openDemo(T_CODE, true));
+  beacon.addEventListener('click', () => openDemo(Y_CODE, true, 'antenna-signal'));
+  moon.addEventListener('click', () => openDemo(T_CODE, true, 'moon-signal'));
   deadDrop.addEventListener('click', () => openCry2(true));
 }());
