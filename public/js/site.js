@@ -136,6 +136,8 @@
     if (!mountains || (mountains.complete && mountains.naturalWidth === 0)) return;
 
     const scene = document.querySelector('.scene');
+    const beacon = document.querySelector('#beacon');
+    const moon = document.querySelector('#moon');
     const tuner = document.querySelector('.tuner');
     const channel = document.querySelector('#channel');
     const play = document.querySelector('#autoplay');
@@ -171,7 +173,7 @@
       play.querySelector('path').setAttribute('d', rotating ? 'M7 4v16M17 4v16' : 'M6 4v16l14-8z');
       if (shouldAutoRotate({ reducedMotion, rotating, ready, inView, hidden: document.hidden })) {
         timer = setTimeout(() => {
-          if (!scene.matches(':focus-within') && !document.querySelector('dialog[open]')) {
+          if (!scene.matches(':focus-within') && !beacon?.matches(':hover') && !moon?.matches(':hover') && !document.querySelector('dialog[open]')) {
             changeChannel();
           }
           schedule();

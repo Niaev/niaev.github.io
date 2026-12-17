@@ -87,6 +87,7 @@ nav [aria-current]::after { content: "]"; position: absolute; right: -.85em }
 [aria-pressed=true] .switch::before { background: var(--bg) }
 #menu { display: none }
 
+/* Anchor the buttons to the illustrated tower light and the Cantareira moon. */
 .hero {
   isolation: isolate;
   position: relative;
@@ -111,6 +112,34 @@ nav [aria-current]::after { content: "]"; position: absolute; right: -.85em }
   background: linear-gradient(90deg, #151c22 3%, #151c22eb 28%, #151c22c9 41%, transparent 59%),
               linear-gradient(0deg, #0d161f99, transparent 20%);
 }
+#beacon, #moon {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+#beacon {
+  left: 71.94%;
+  top: 9.7%;
+  width: 48px;
+  height: 48px;
+}
+#moon {
+  left: 80.41%;
+  top: 17.91%;
+  width: 54px;
+  height: 54px;
+}
+#beacon::after, #moon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #ff9583;
+  border-radius: inherit;
+  opacity: 0;
+}
+#moon::after { border-color: #c5e8ff }
+#beacon:is(:hover, :focus-visible)::after,
+#moon:is(:hover, :focus-visible)::after { opacity: .8 }
 .intro {
   display: flex;
   flex-direction: column;
@@ -165,6 +194,7 @@ h1::after {
 /* Channel controls stay pinned to the visible edge, even when the scene is cropped. */
 #mountains { position: absolute; inset: 0; opacity: 0; pointer-events: none }
 .countryside #mountains { opacity: 1 }
+.countryside #beacon, .scene:not(.countryside) #moon { display: none }
 .tuner {
   position: absolute;
   z-index: 2;
@@ -254,6 +284,9 @@ h1::after {
   }
   [data-vhs=on] h1 { animation: chroma 7.5s steps(1) infinite }
   h1::after, .brand span { animation: cursor 1.3s steps(1) infinite }
+  :is(#beacon, #moon):not(:hover, :focus-visible)::after {
+    animation: signal 4s ease-out infinite;
+  }
   /* Glitch and corruption bursts on interactive controls and scroll-selected nav links. */
   nav a.glitching {
     animation: nav-glitch .28s steps(2);
@@ -377,6 +410,10 @@ h1::after {
     40% { filter: drop-shadow(3px -.5px 0 #42dbff) drop-shadow(-3px .5px 0 #ff4f42); transform: translate(2px, 0) skewX(8deg); opacity: .8 }
     75% { filter: drop-shadow(-1.5px 0 0 #69ddff) drop-shadow(1.5px 0 0 #ff5e4d); transform: none }
     100% { filter: none; transform: none; opacity: 1 }
+  }
+  @keyframes signal {
+    0% { transform: scale(.15); opacity: .85 }
+    45%, 100% { transform: scale(1); opacity: 0 }
   }
   @keyframes tracking { from { transform: translateY(-100%) } to { transform: translateY(100vh) } }
   @keyframes cursor { 65% { opacity: .32 } }

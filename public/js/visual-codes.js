@@ -141,9 +141,13 @@
   const tryY = document.querySelector('#try-y');
   const tryT = document.querySelector('#try-t');
   const tryCry2 = document.querySelector('#try-cry2');
+  const beacon = document.querySelector('#beacon');
+  const moon = document.querySelector('#moon');
 
-  tryY.hidden = tryT.hidden = tryCry2.hidden = false;
+  tryY.hidden = tryT.hidden = tryCry2.hidden = beacon.hidden = moon.hidden = false;
   tryY.addEventListener('click', () => openDemo(Y_CODE));
   tryT.addEventListener('click', () => openDemo(T_CODE));
   tryCry2.addEventListener('click', () => openCry2());
+  beacon.addEventListener('click', () => openDemo(Y_CODE, true));
+  moon.addEventListener('click', () => openDemo(T_CODE, true));
 }());
