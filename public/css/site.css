@@ -258,10 +258,10 @@ h1::after {
   nav a.glitching {
     animation: nav-glitch .28s steps(2);
   }
-  :is(.brand, nav a, #vhs, #menu, .button, .tuner button, .try-code, .email, footer a, dialog form button, dialog .more):hover {
+  :is(.brand, nav a, #vhs, #menu, .button, .tuner button, .try-code, .mode-toggle button, .email, footer a, dialog form button, dialog .more):hover {
     animation: glitch .26s steps(2);
   }
-  :is(.brand, nav a, #vhs, #menu, .button, .tuner button, .try-code, .email, footer a, dialog form button, dialog .more):active {
+  :is(.brand, nav a, #vhs, #menu, .button, .tuner button, .try-code, .mode-toggle button, .email, footer a, dialog form button, dialog .more):active {
     animation: corrupt .16s steps(2);
   }
   .cards article:hover .cover {
@@ -477,6 +477,47 @@ dialog label { display: block; margin-top: 14px }
   color: var(--accent);
 }
 #sheet svg { width: 100%; height: 100%; min-height: 0; stroke-width: 1.4 }
+.mode-toggle { display: flex; gap: 10px; margin-bottom: 14px }
+.mode-toggle button {
+  flex: 1;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--soft);
+  font: 500 .85rem/1 var(--mono);
+}
+.mode-toggle button[aria-pressed=true] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0e1b23;
+}
+#cry2-output-wrap {
+  background: #0e161c;
+  border: 1px solid var(--line);
+  padding: 14px 16px;
+  margin-bottom: 4px;
+}
+.cry2-output-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+#cry2-output-label {
+  font: 500 .75rem/1.4 var(--mono);
+  color: var(--soft);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+#cry2-output {
+  display: block;
+  min-height: 3.1em;
+  color: var(--accent);
+  font: 1.02rem/1.55 var(--mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
 dialog input { display: block; background: var(--bg); padding: 10px; font: 1rem var(--mono); border: 1px solid var(--line); width: 100%; margin: 6px 0 }
 dialog small { display: block; color: var(--soft) }
 dialog .more { margin-top: 22px; width: fit-content }

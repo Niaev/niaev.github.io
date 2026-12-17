@@ -143,6 +143,7 @@
             <p>A browser experiment in using XOR and a repeating key to encode and decode text.</p>
             <div class="tags">
               <span>JavaScript</span><span>Cryptography</span>
+              <button hidden class="try-code" id="try-cry2">Try cry2-web <svg aria-hidden="true"><use href="#arrow"/></svg></button>
             </div>
           </div>
         </article>
@@ -200,6 +201,32 @@
       <small id="hint"></small>
     </label>
     <a class="more">Read the alphabet <svg aria-hidden="true"><use href="#external"/></svg></a>
+  </dialog>
+
+  <dialog id="cry2-dialog" aria-labelledby="cry2-title" aria-describedby="cry2-instructions">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h2 id="cry2-title">cry2-web</h2>
+    <p id="cry2-instructions"></p>
+    <div class="mode-toggle" id="cry2-modes" role="group" aria-label="Cipher mode">
+      <button type="button" id="cry2-enc" aria-pressed="true">Encrypt</button>
+      <button type="button" id="cry2-dec" aria-pressed="false">Decrypt</button>
+    </div>
+    <div id="cry2-output-wrap">
+      <div class="cry2-output-head">
+        <span id="cry2-output-label">Encrypted output</span>
+        <button type="button" id="cry2-flip" class="try-code">Send to Decrypt <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+      <output id="cry2-output" aria-live="polite"></output>
+    </div>
+    <label id="cry2-text-wrap"><span id="cry2-text-label">Message</span>
+      <input id="cry2-text" maxlength="64" autocomplete="off" spellcheck="false" aria-describedby="cry2-hint">
+      <small id="cry2-hint"></small>
+    </label>
+    <label>Key
+      <input id="cry2-key" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Enter key..." aria-describedby="cry2-key-hint">
+      <small id="cry2-key-hint"></small>
+    </label>
+    <a class="more" href="https://github.com/Niaev/cry2-web#como-funciona">Read the algorithm <svg aria-hidden="true"><use href="#external"/></svg></a>
   </dialog>
 </body>
 </html>
