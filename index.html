@@ -43,6 +43,7 @@
     <section class="hero" aria-labelledby="name">
       <div class="scene">
         <img src="public/img/skyline.webp" alt="" width="1983" height="793" fetchpriority="high">
+        <img id="mountains" src="public/img/cantareira.webp" alt="" width="1983" height="793" hidden>
       </div>
       <div class="wrap intro">
         <p class="prompt"><span class="prompt-mark" aria-hidden="true">&gt;</span> Welcome, stranger!</p>
@@ -53,6 +54,16 @@
           <a class="button primary" href="#projects">View projects <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
           <a class="button" href="https://github.com/Niaev"><svg aria-hidden="true"><use href="#github"/></svg> GitHub <svg class="small" aria-hidden="true"><use href="#external"/></svg></a>
         </div>
+      </div>
+      <div class="tuner" role="group" aria-label="Cover channels" hidden>
+        <button id="channel" title="Change channel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 2 4 5 5-5M2 7h20v13H2zM6 11h8v5H6zM17 11h2m-2 4h2"/></svg>
+          <span>CH 01 · São Paulo</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 3 6 6H3m8 12-6-6h16"/></svg>
+        </button>
+        <button id="autoplay" aria-label="Pause channel rotation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M17 4v16"/></svg>
+        </button>
       </div>
     </section>
 

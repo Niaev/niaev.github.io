@@ -1,6 +1,8 @@
 (function initSiteModule() {
   const SECTION_THRESHOLD_PX = 110;
   const BOTTOM_TARGET_TOP_PX = 65;
+  const CHANNEL_MIN_DELAY_MS = 6000;
+  const CHANNEL_DELAY_SPAN_MS = 4000;
 
   function selectActiveSectionIndex(sectionTops, { atBottom = false, targetIndex = -1 } = {}) {
     let index = -1;
@@ -17,6 +19,28 @@
         : sectionTops.length - 1;
     }
     return index;
+  }
+
+  function channelState(isCountryside) {
+    return isCountryside
+      ? {
+          countryside: true,
+          label: 'CH 02 · Cantareira',
+          title: 'Switch to São Paulo'
+        }
+      : {
+          countryside: false,
+          label: 'CH 01 · São Paulo',
+          title: 'Switch to Serra da Cantareira'
+        };
+  }
+
+  function channelRotationDelay(randomValue) {
+    return CHANNEL_MIN_DELAY_MS + randomValue * CHANNEL_DELAY_SPAN_MS;
+  }
+
+  function shouldAutoRotate({ reducedMotion, rotating, ready, inView, hidden }) {
+    return !reducedMotion && rotating && ready && inView && !hidden;
   }
 
   function readVhsPreference(storage) {
@@ -95,7 +119,100 @@
     markSection();
   }
 
-  const exportsObject = { selectActiveSectionIndex };
+  function setupCoverTuner(root, vhsButton, mountains, nextRandom = Math.random) {
+    // Channel 1 works without JavaScript. Enable the tuner unless channel 2 fails to load.
+    if (!mountains || (mountains.complete && mountains.naturalWidth === 0)) return;
+
+    const scene = document.querySelector('.scene');
+    const tuner = document.querySelector('.tuner');
+    const channel = document.querySelector('#channel');
+    const play = document.querySelector('#autoplay');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let rotating = true;
+    let inView = true;
+    let ready = mountains.complete && mountains.naturalWidth > 0;
+    let timer;
+
+    function markReady() {
+      if (ready || mountains.naturalWidth === 0) return;
+      ready = true;
+      schedule();
+    }
+
+    function changeChannel() {
+      const next = channelState(!scene.classList.contains('countryside'));
+      scene.classList.toggle('countryside', next.countryside);
+      channel.querySelector('span').textContent = next.label;
+      channel.title = next.title;
+      if (!motion.matches && root.dataset.vhs === 'on') {
+        scene.classList.remove('tuning');
+        void scene.offsetWidth;
+        scene.classList.add('tuning');
+      }
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      const reducedMotion = motion.matches;
+      play.hidden = reducedMotion;
+      play.setAttribute('aria-label', rotating ? 'Pause channel rotation' : 'Resume channel rotation');
+      play.querySelector('path').setAttribute('d', rotating ? 'M7 4v16M17 4v16' : 'M6 4v16l14-8z');
+      if (shouldAutoRotate({ reducedMotion, rotating, ready, inView, hidden: document.hidden })) {
+        timer = setTimeout(() => {
+          if (!scene.matches(':focus-within') && !document.querySelector('dialog[open]')) {
+            changeChannel();
+          }
+          schedule();
+        }, channelRotationDelay(nextRandom()));
+      }
+    }
+
+    mountains.hidden = false;
+    mountains.addEventListener('load', markReady, { once: true });
+    mountains.addEventListener('error', () => {
+      clearTimeout(timer);
+      mountains.hidden = true;
+      scene.classList.remove('countryside', 'tuning');
+      tuner.hidden = true;
+    }, { once: true });
+    mountains.decode?.().then(markReady).catch(() => {
+      // Fall back to the load event if decode() rejects on a hidden image.
+    });
+
+    scene.addEventListener('animationend', event => {
+      if (event.animationName === 'snow') scene.classList.remove('tuning');
+    });
+    scene.addEventListener('animationcancel', event => {
+      if (event.animationName === 'snow') scene.classList.remove('tuning');
+    });
+    channel.addEventListener('click', () => {
+      rotating = false;
+      changeChannel();
+      schedule();
+    });
+    play.addEventListener('click', () => {
+      rotating = !rotating;
+      schedule();
+    });
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      schedule();
+    }).observe(scene);
+    document.addEventListener('visibilitychange', schedule);
+    motion.addEventListener?.('change', schedule);
+    vhsButton?.addEventListener('click', () => {
+      if (root.dataset.vhs !== 'on') scene.classList.remove('tuning');
+    });
+    tuner.hidden = false;
+    schedule();
+  }
+
+  const exportsObject = {
+    selectActiveSectionIndex,
+    channelState,
+    channelRotationDelay,
+    shouldAutoRotate
+  };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = exportsObject;
   }
@@ -107,9 +224,11 @@
     const nav = document.querySelector('nav');
     const links = nav ? [...nav.querySelectorAll('a')] : [];
     const sections = links.map(link => document.querySelector(link.hash));
+    const mountains = document.querySelector('#mountains');
 
     setupVhsToggle(root, vhs, window.localStorage);
     setupMobileMenu(menu, nav, links);
     setupSectionTracking(root, nav, links, sections);
+    setupCoverTuner(root, vhs, mountains);
   }
 }());

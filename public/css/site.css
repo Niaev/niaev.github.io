@@ -162,6 +162,54 @@ h1::after {
 .primary { background: var(--accent); color: #0e1b23; border-color: var(--accent) }
 .primary:hover { background: #b5e2ff; color: #10202a }
 
+/* Channel controls stay pinned to the visible edge, even when the scene is cropped. */
+#mountains { position: absolute; inset: 0; opacity: 0; pointer-events: none }
+.countryside #mountains { opacity: 1 }
+.tuner {
+  position: absolute;
+  z-index: 2;
+  bottom: 22px;
+  right: max(5%, (100% - 1200px) / 2);
+  display: flex;
+  background: #0d1923e8;
+  border: 1px solid #607885;
+  font: 500 .8rem var(--mono);
+}
+.tuner button { display: flex; align-items: center; justify-content: center; min-height: 42px }
+.tuner button:hover { background: #21394d }
+#channel { padding: 0 14px; gap: 12px }
+#channel svg { color: var(--accent); width: 18px; height: 18px }
+#autoplay { border-left: 1px solid #607885; width: 44px }
+#autoplay svg { stroke-width: 3 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-vhs=off] #mountains { transition: opacity .75s ease-in-out }
+  [data-vhs=on] .tuning::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(transparent 20%, #182734d9 22%, #abc9d6aa 24%, transparent 50%),
+                url(../img/snow.svg);
+    animation: snow .55s steps(8) both;
+  }
+  [data-vhs=on] .tuning img { animation: sync .5s steps(2) }
+  @keyframes snow {
+    0% { opacity: .48; background-position: 0 -40vh, 0 0 }
+    40% { opacity: .85 }
+    100% { opacity: 0; background-position: 0 0, 300px 460px }
+  }
+  @keyframes sync {
+    0% { transform: translateY(-34%) scaleX(1.07); filter: grayscale(1) blur(3px) }
+    40% { transform: translateY(12%) skewX(-6deg); filter: grayscale(.8) blur(2px) }
+    65% { transform: translateY(-4%) skewX(2deg) }
+    85% { transform: translateX(5px) }
+    100% { transform: none; filter: none }
+  }
+}
+
 /* The same fixed glass sits above the page or the browser's modal layer.
    Moving it to the open dialog prevents double scanlines on the backdrop. */
 [data-vhs=on] :is(body, dialog, button, input) {
@@ -173,7 +221,7 @@ h1::after {
 [data-vhs=on] h1 {
   text-shadow: -3.2px -.4px #42dbffcf, 3.2px .4px #ff5342b8, 0 0 16px #7fcaff54;
 }
-[data-vhs=on] .button {
+[data-vhs=on] :is(.button, .tuner) {
   box-shadow: -1.5px 0 0 #4ddbff44, 1.5px 0 0 #ff59473d;
 }
 [data-vhs=on] :is(body:not(:has(dialog[open])), dialog[open])::after {
@@ -332,6 +380,8 @@ footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
   .cards, #archive .cards, .skills, .upcoming { grid-template-columns: 1fr; gap: 20px }
   .upcoming { margin-top: 20px; gap: 12px }
   .upcoming article { flex-direction: row; align-items: center; gap: 16px }
+  .tuner { bottom: 12px; right: 5%; font-size: .72rem }
+  #channel { gap: 8px; padding: 0 10px }
   .description { padding: 22px }
   .timeline li { display: block; border-left: 1px solid var(--line); padding-left: 22px }
   .timeline div { padding-left: 0; border: 0 }
