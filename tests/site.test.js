@@ -153,7 +153,7 @@ test('Contact, Skills, and unified Experience section (Radio View + Git Log) are
   assert.match(homeHtml, /id="panel-radio"/);
   assert.match(homeHtml, /id="panel-git"[^>]*hidden/);
   assert.ok(homeHtml.indexOf('id="tuner-knob"') < homeHtml.indexOf('id="freq-track"'), 'Rotary knob should sit to the left of the frequency band');
-  assert.match(homeHtml, /id="tuner-autoscan"[\s\S]*?<span class="switch"><\/span>/);
+  assert.match(homeHtml, /id="tuner-autoscan"[^>]*aria-pressed="true"[\s\S]*?<span class="switch"><\/span>/);
   assert.match(homeHtml, /<details class="tuner-summary" id="tuner-summary">/);
   assert.match(homeHtml, /<span>Freelance<\/span><span>AI<\/span>/);
   assert.match(homeHtml, /\+pipelines \+migration \+freelance \+ai/);

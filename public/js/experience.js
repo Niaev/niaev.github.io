@@ -579,19 +579,29 @@
     });
   });
 
-  // VHS-style Auto-scan switch
-  autoScanBtn?.addEventListener('click', () => {
-    if (autoScanning) {
+  function startAutoScan() {
+    if (isReducedMotion()) {
       stopAutoScan();
       return;
     }
+    clearInterval(autoScanTimer);
     autoScanning = true;
-    autoScanBtn.setAttribute('aria-pressed', 'true');
+    autoScanBtn?.setAttribute('aria-pressed', 'true');
     autoScanTimer = setInterval(() => {
       if (isReducedMotion() || document.hidden || activeView !== 'radio' || !inView) return;
       const next = lockedStationIndex === -1 ? nearestStationIndex : (lockedStationIndex + 1) % STATIONS.length;
       selectStationByIndex(next);
     }, 2800);
+  }
+
+  // VHS-style Auto-scan switch (ON by default; turning OFF jumps needle directly to 2024)
+  autoScanBtn?.addEventListener('click', () => {
+    if (autoScanning) {
+      stopAutoScan();
+      selectStationByIndex(STATIONS.length - 1);
+      return;
+    }
+    startAutoScan();
   });
 
   // Ambient glitch loop for the big floating neon year
@@ -609,6 +619,7 @@
 
   if (freqStations.length) {
     selectStationByIndex(STATIONS.length - 1, { animate: false });
+    startAutoScan();
   }
 
   // -----------------------------------------------------------------------
