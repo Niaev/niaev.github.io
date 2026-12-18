@@ -720,7 +720,11 @@
       const container = document.querySelector('#global-counter');
       const valueEl = document.querySelector('#global-counter-value');
       if (!container || !valueEl || typeof count !== 'number') return;
-      valueEl.textContent = String(count);
+      const text = String(count);
+      valueEl.dataset.realValue = text;
+      if (!valueEl.classList.contains('is-glitching')) {
+        valueEl.textContent = text;
+      }
       container.hidden = false;
     }
 

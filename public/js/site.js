@@ -221,11 +221,249 @@
     schedule();
   }
 
+  const EMAIL_GLITCH_MIN_MS = 4200;
+  const EMAIL_GLITCH_SPAN_MS = 4800;
+  const COUNTER_GLITCH_MIN_MS = 3200;
+  const COUNTER_GLITCH_SPAN_MS = 4400;
+  const COUNTER_GLITCH_GLYPHS = '01234567890123456789?#$░▓×';
+
+  function nextGlitchDelay(randomValue, minMs = EMAIL_GLITCH_MIN_MS, spanMs = EMAIL_GLITCH_SPAN_MS) {
+    return Math.round(minMs + Math.max(0, Math.min(0.999999, randomValue)) * spanMs);
+  }
+
+  function glitchCounterFrame(realText, randomFn = Math.random) {
+    const base = String(realText ?? '0');
+    const len = Math.max(1, base.length);
+    const roll = randomFn();
+    if (roll < 0.14) {
+      // Brief extra-digit surge like a stuck odometer / overflow
+      let out = '';
+      for (let i = 0; i < len + 1; i++) {
+        out += COUNTER_GLITCH_GLYPHS[Math.floor(randomFn() * COUNTER_GLITCH_GLYPHS.length)];
+      }
+      return out;
+    }
+    if (roll < 0.44) {
+      // Cryptic hex-whisper burst (current value in hex or eerie channel static)
+      const num = Number.parseInt(base, 10);
+      const hexWhisper = Number.isNaN(num) ? '0x??' : `0x${num.toString(16).toUpperCase()}`;
+      const whispers = [hexWhisper, hexWhisper, 'CH00', '??', `░${base}`, 'ERR'];
+      const pick = whispers[Math.floor(randomFn() * whispers.length)];
+      if (pick && pick !== base) return pick;
+    }
+    let out = '';
+    for (let i = 0; i < len; i++) {
+      out += COUNTER_GLITCH_GLYPHS[Math.floor(randomFn() * COUNTER_GLITCH_GLYPHS.length)];
+    }
+    if (out === base) {
+      const alt = (Number.parseInt(base[0], 10) + 7) % 10;
+      out = `${Number.isNaN(alt) ? '?' : alt}${out.slice(1)}`;
+    }
+    return out;
+  }
+
+  function setupContactGlitches(root, nextRandom = Math.random) {
+    const contact = document.querySelector('#contact');
+    const email = contact?.querySelector('.email');
+    const counter = document.querySelector('#global-counter');
+    const counterValue = document.querySelector('#global-counter-value');
+    if (!email && (!counter || !counterValue)) return null;
+
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let inView = true;
+    let emailTimer = 0;
+    let emailClearTimer = 0;
+    let counterTimer = 0;
+    let counterStepTimers = [];
+
+    const isMotionAllowed = () => (
+      !motion.matches &&
+      root.dataset.reducedMotion !== 'sim' &&
+      !document.hidden &&
+      inView
+    );
+
+    function clearEmailGlitch() {
+      clearTimeout(emailClearTimer);
+      emailClearTimer = 0;
+      email?.classList.remove('is-glitching', 'is-flickering');
+    }
+
+    function clearCounterGlitch() {
+      counterStepTimers.forEach(id => clearTimeout(id));
+      counterStepTimers = [];
+      if (counterValue) {
+        if (counterValue.dataset.realValue !== undefined) {
+          counterValue.textContent = counterValue.dataset.realValue;
+        }
+        counterValue.classList.remove('is-glitching');
+      }
+      counter?.classList.remove('is-glitching');
+    }
+
+    function triggerEmailGlitch() {
+      if (!email || !isMotionAllowed()) return;
+      clearEmailGlitch();
+      const cls = nextRandom() < 0.72 ? 'is-glitching' : 'is-flickering';
+      void email.offsetWidth;
+      email.classList.add(cls);
+      emailClearTimer = setTimeout(() => {
+        email.classList.remove('is-glitching', 'is-flickering');
+        emailClearTimer = 0;
+      }, cls === 'is-glitching' ? 320 : 250);
+    }
+
+    function triggerCounterGlitch() {
+      if (!counter || !counterValue || counter.hidden || !isMotionAllowed()) return;
+      clearCounterGlitch();
+      if (counterValue.dataset.realValue === undefined) {
+        counterValue.dataset.realValue = counterValue.textContent;
+      }
+      const frames = 4;
+      const stepMs = 64;
+      counter.classList.add('is-glitching');
+      counterValue.classList.add('is-glitching');
+
+      for (let i = 0; i < frames; i++) {
+        const id = setTimeout(() => {
+          const currentReal = counterValue.dataset.realValue ?? '0';
+          counterValue.textContent = glitchCounterFrame(currentReal, nextRandom);
+        }, i * stepMs);
+        counterStepTimers.push(id);
+      }
+
+      const endId = setTimeout(() => {
+        clearCounterGlitch();
+      }, frames * stepMs + 24);
+      counterStepTimers.push(endId);
+    }
+
+    function scheduleEmail() {
+      clearTimeout(emailTimer);
+      emailTimer = 0;
+      if (!email || !isMotionAllowed()) {
+        clearEmailGlitch();
+        return;
+      }
+      emailTimer = setTimeout(() => {
+        triggerEmailGlitch();
+        scheduleEmail();
+      }, nextGlitchDelay(nextRandom(), EMAIL_GLITCH_MIN_MS, EMAIL_GLITCH_SPAN_MS));
+    }
+
+    function scheduleCounter() {
+      clearTimeout(counterTimer);
+      counterTimer = 0;
+      if (!counter || !counterValue || !isMotionAllowed()) {
+        clearCounterGlitch();
+        return;
+      }
+      counterTimer = setTimeout(() => {
+        triggerCounterGlitch();
+        scheduleCounter();
+      }, nextGlitchDelay(nextRandom(), COUNTER_GLITCH_MIN_MS, COUNTER_GLITCH_SPAN_MS));
+    }
+
+    function sync() {
+      scheduleEmail();
+      scheduleCounter();
+    }
+
+    if (contact && typeof IntersectionObserver !== 'undefined') {
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        sync();
+      }, { threshold: 0.05 }).observe(contact);
+    }
+
+    document.addEventListener('visibilitychange', sync);
+    motion.addEventListener?.('change', sync);
+
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(sync).observe(root, {
+        attributes: true,
+        attributeFilter: ['data-reduced-motion']
+      });
+    }
+
+    sync();
+    return { triggerEmailGlitch, triggerCounterGlitch, sync };
+  }
+
+  function setupCopyEmailButtons(root) {
+    const buttons = [...document.querySelectorAll('.copy-email[data-copy-email]')];
+    if (!buttons.length) return;
+
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const fallbackCopy = text => {
+      const helper = document.createElement('textarea');
+      helper.value = text;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.opacity = '0';
+      document.body.appendChild(helper);
+      helper.select();
+      try {
+        document.execCommand('copy');
+      } catch {
+        // Ignore fallback failure in restricted contexts.
+      }
+      helper.remove();
+    };
+
+    buttons.forEach(button => {
+      const defaultLabel = button.textContent || '[COPY]';
+      let resetTimer = 0;
+      let glitchTimer = 0;
+
+      const fireButtonGlitch = () => {
+        if (motion.matches || root.dataset.reducedMotion === 'sim') return;
+        clearTimeout(glitchTimer);
+        button.classList.remove('is-glitching');
+        void button.offsetWidth;
+        button.classList.add('is-glitching');
+        glitchTimer = setTimeout(() => {
+          button.classList.remove('is-glitching');
+          glitchTimer = 0;
+        }, 260);
+      };
+
+      button.hidden = false;
+      button.addEventListener('click', async () => {
+        const email = button.dataset.copyEmail || '';
+        if (email) {
+          try {
+            if (navigator.clipboard?.writeText) {
+              await navigator.clipboard.writeText(email);
+            } else {
+              fallbackCopy(email);
+            }
+          } catch {
+            fallbackCopy(email);
+          }
+        }
+
+        clearTimeout(resetTimer);
+        fireButtonGlitch();
+
+        button.classList.add('is-copied');
+        button.textContent = '[COPIED ✓]';
+        resetTimer = setTimeout(() => {
+          button.classList.remove('is-copied');
+          button.textContent = defaultLabel;
+          fireButtonGlitch();
+        }, 1800);
+      });
+    });
+  }
+
   const exportsObject = {
     selectActiveSectionIndex,
     channelState,
     channelRotationDelay,
-    shouldAutoRotate
+    shouldAutoRotate,
+    nextGlitchDelay,
+    glitchCounterFrame
   };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = exportsObject;
@@ -249,5 +487,10 @@
     setupMobileMenu(menu, nav, links);
     setupSectionTracking(root, nav, trackedLinks, sections);
     setupCoverTuner(root, vhs, mountains);
+    setupCopyEmailButtons(root);
+    const contactGlitches = setupContactGlitches(root);
+    if (typeof window !== 'undefined') {
+      window.NiaevSite = { ...exportsObject, contactGlitches };
+    }
   }
 }());

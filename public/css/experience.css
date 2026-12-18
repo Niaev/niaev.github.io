@@ -1,0 +1,881 @@
+/* Experience Section — Switchable Radio View & Git Log
+   Shares palette, typography, and CRT/VHS tokens from public/css/site.css & holograms.css. */
+
+/* =========================================================================
+   EXPERIENCE HEADER & VIEW TABS (Radio View / Git Log)
+   ========================================================================= */
+.exp-head {
+  flex-wrap: wrap;
+}
+.exp-view-tabs {
+  display: inline-flex;
+  border: 1px solid #607885;
+  background: #101922;
+  flex: none;
+}
+[data-vhs=on] .exp-view-tabs {
+  box-shadow: -1.5px 0 0 #4ddbff44, 1.5px 0 0 #ff59473d;
+}
+.exp-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 15px;
+  font: 500 .82rem/1 var(--mono);
+  color: var(--soft);
+  letter-spacing: .04em;
+  border-right: 1px solid #45525c;
+  touch-action: manipulation;
+}
+.exp-tab:last-child {
+  border-right: 0;
+}
+.exp-tab svg {
+  width: 17px;
+  height: 17px;
+  color: var(--accent);
+}
+.exp-tab:hover:not([aria-selected="true"]) {
+  color: var(--accent);
+  background: #1a2d3b;
+}
+.exp-tab[aria-selected="true"] {
+  background: var(--accent);
+  color: #0e1b23;
+}
+.exp-tab[aria-selected="true"] svg {
+  color: #0e1b23;
+}
+
+/* =========================================================================
+   RADIO VIEW: Analog Broadcast Frequency Year Tuner
+   ========================================================================= */
+.tuner-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.tuner-console {
+  display: grid;
+  grid-template-columns: 144px minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.freq-bar {
+  position: relative;
+  padding: 16px 20px 14px;
+  border: 1px solid var(--line);
+  background:
+    repeating-linear-gradient(transparent 0 2px, rgba(139, 204, 244, .035) 2px 3px),
+    #101922;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.freq-bar:hover {
+  border-color: var(--accent);
+}
+.freq-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+  font: 500 .74rem/1.3 var(--mono);
+  color: #8ab7d1;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.freq-readout {
+  color: #e6f6ff;
+  text-shadow: 0 0 10px rgba(118, 212, 255, .55);
+}
+.freq-readout.is-weak {
+  color: #ff9c8a;
+  text-shadow: 0 0 10px rgba(255, 110, 89, .55);
+}
+.freq-track {
+  position: relative;
+  height: 62px;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(139, 204, 244, .24) 0 1px,
+      transparent 1px 12px
+    ) left bottom / 100% 14px no-repeat,
+    linear-gradient(rgba(139, 204, 244, .4), rgba(139, 204, 244, .4)) left bottom / 100% 1px no-repeat;
+}
+.freq-station {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 4px 8px 22px;
+  font: 500 .84rem/1 var(--mono);
+  color: #82a2b6;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.freq-station::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  height: 18px;
+  background: #537b94;
+  transform: translateX(-50%);
+}
+.freq-station:hover,
+.freq-station[aria-selected="true"] {
+  color: #ffffff;
+  text-shadow: 0 0 12px rgba(155, 224, 255, .82);
+}
+.freq-station[aria-selected="true"]::after {
+  height: 24px;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+.freq-needle {
+  position: absolute;
+  bottom: 0;
+  top: 4px;
+  z-index: 4;
+  width: 28px;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  transition: left .32s cubic-bezier(.22, .85, .36, 1);
+}
+.freq-needle.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+.freq-needle-beam {
+  position: relative;
+  display: block;
+  width: 2px;
+  height: 100%;
+  background: #e8f8ff;
+  box-shadow: 0 0 12px rgba(118, 212, 255, .95), 0 0 22px rgba(66, 219, 255, .6);
+}
+.freq-needle-beam::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%) rotate(45deg);
+  background: #e8f8ff;
+  box-shadow: 0 0 10px var(--accent);
+}
+.freq-needle.is-weak .freq-needle-beam,
+.freq-needle.is-weak .freq-needle-beam::before {
+  background: #ff9c8a;
+  box-shadow: 0 0 12px rgba(255, 110, 89, .9);
+}
+.freq-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(69, 82, 92, .55);
+}
+.freq-hint {
+  font: 500 .7rem/1.3 var(--mono);
+  color: #7c98aa;
+  letter-spacing: .04em;
+}
+.tuner-autoscan-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 0;
+  font: 500 .76rem/1 var(--mono);
+  color: var(--soft);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  touch-action: manipulation;
+}
+.tuner-autoscan-switch:hover,
+.tuner-autoscan-switch[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+/* Rotary Potentiometer */
+.tuner-knob-wrap {
+  border: 1px solid var(--line);
+  background: #101922;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  user-select: none;
+}
+.tuner-knob-wrap:hover {
+  border-color: var(--accent);
+}
+.tuner-knob-label,
+.tuner-knob-sub {
+  font: 500 .68rem/1 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #8ab7d1;
+}
+.tuner-knob-sub.is-weak {
+  color: #ff9c8a;
+}
+.tuner-knob {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 50%;
+}
+.tuner-knob.is-dragging {
+  cursor: grabbing;
+}
+.tuner-knob-ticks {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from -135deg,
+    rgba(139, 204, 244, .55) 0deg 2deg,
+    transparent 2deg 15deg
+  );
+  mask-image: radial-gradient(circle, transparent 62%, black 63%, black 98%, transparent 100%);
+  pointer-events: none;
+}
+.tuner-knob-dial {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px solid #537c96;
+  background:
+    radial-gradient(circle at 35% 30%, #243746 0%, #111b24 68%, #0a1117 100%);
+  box-shadow:
+    inset 0 0 0 3px #0c141c,
+    0 4px 12px rgba(0, 0, 0, .48);
+  display: grid;
+  place-items: center;
+}
+.tuner-knob:hover .tuner-knob-dial,
+.tuner-knob:focus-visible .tuner-knob-dial,
+.tuner-knob.is-dragging .tuner-knob-dial {
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 0 0 3px #0c141c,
+    0 0 14px rgba(118, 212, 255, .38);
+}
+.tuner-knob-rotor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transform: rotate(135deg);
+}
+.tuner-knob-notch {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 3px;
+  height: 15px;
+  transform: translateX(-50%);
+  background: #e6f6ff;
+  box-shadow: 0 0 8px var(--accent), 0 0 14px rgba(66, 219, 255, .75);
+}
+.tuner-knob.is-weak .tuner-knob-notch {
+  background: #ff9c8a;
+  box-shadow: 0 0 8px #ff6e59;
+}
+
+/* Main Tuner Screen */
+.tuner-screen {
+  --interference: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(185px, 240px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  padding: clamp(22px, 3vw, 34px);
+  border: 1px solid var(--line);
+  background:
+    repeating-linear-gradient(transparent 0 2px, rgba(139, 204, 244, .035) 2px 3px),
+    #101922;
+  overflow: hidden;
+}
+.tuner-screen.is-static {
+  border-color: #7c5652;
+}
+.tuner-screen:hover {
+  border-color: var(--accent);
+}
+.tuner-static-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: calc(var(--interference) * 0.85);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(6, 12, 18, .28) 0 2px,
+      rgba(165, 224, 255, .14) 2px 4px
+    ),
+    linear-gradient(transparent 18%, rgba(20, 34, 46, .84) 23%, rgba(202, 238, 255, .64) 25%, transparent 45%),
+    url(../img/snow.svg);
+}
+.tuner-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(transparent 20%, rgba(24, 39, 52, .88) 24%, rgba(190, 232, 255, .74) 26%, transparent 48%),
+    url(../img/snow.svg);
+}
+.tuner-year-box {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tuner-year-stage {
+  position: relative;
+  width: fit-content;
+  padding: 6px 0 14px;
+}
+.tuner-year-stage::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 2px;
+  height: 9px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(118, 212, 255, .36) 0%, rgba(92, 196, 255, .12) 50%, transparent 78%);
+  filter: blur(5px);
+}
+.tuner-year-float {
+  will-change: transform;
+}
+.tuner-year-big {
+  position: relative;
+  display: inline-block;
+  font: 700 clamp(2.9rem, 5.4vw, 4.35rem)/.95 var(--mono);
+  letter-spacing: -.05em;
+  color: #e6f6ff;
+  text-shadow:
+    calc(-1.8px - var(--interference) * 4px) 0 rgba(66, 219, 255, .68),
+    calc(1.8px + var(--interference) * 4px) 0 rgba(255, 79, 66, .58),
+    0 0 12px rgba(180, 234, 255, .82),
+    0 0 32px rgba(92, 196, 255, .42);
+}
+.tuner-year-big::before,
+.tuner-year-big::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+}
+.tuner-year-big::before {
+  color: #8ee8ff;
+  text-shadow: -2.5px 0 #42dbff;
+}
+.tuner-year-big::after {
+  color: #ffd3cc;
+  text-shadow: 2.5px 0 #ff4f42;
+}
+.tuner-year-range {
+  font: 500 .82rem/1.3 var(--mono);
+  color: var(--accent);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.tuner-meter-head {
+  display: flex;
+  justify-content: space-between;
+  font: 500 .68rem/1 var(--mono);
+  color: #82a3b8;
+  letter-spacing: .1em;
+  margin-top: 4px;
+}
+.tuner-meter {
+  height: 5px;
+  background: #1a2935;
+  border: 1px solid #355468;
+  overflow: hidden;
+}
+.tuner-meter-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #5cbdf2, #e6f6ff);
+  box-shadow: 0 0 10px var(--accent);
+}
+.tuner-meter-fill.is-weak {
+  background: linear-gradient(90deg, #ff5d4d, #ffb39b);
+  box-shadow: 0 0 10px rgba(255, 110, 89, .75);
+}
+.tuner-detail {
+  position: relative;
+  z-index: 1;
+  border-left: 2px solid #5482a1;
+  padding: 4px 0 4px 22px;
+  filter: blur(calc(var(--interference) * 0.9px));
+}
+.tuner-screen:hover .tuner-detail {
+  border-left-color: var(--accent);
+}
+.tuner-detail h3 {
+  font-size: 1.32rem;
+  color: #ffffff;
+  text-shadow:
+    calc(var(--interference) * -3px) 0 rgba(66, 219, 255, .75),
+    calc(var(--interference) * 3px) 0 rgba(255, 79, 66, .68);
+}
+.tuner-screen:hover .tuner-detail h3 {
+  color: var(--accent);
+}
+.tuner-detail p {
+  margin-top: 9px;
+  color: var(--soft);
+  max-width: 58ch;
+}
+.tuner-screen:hover .tuner-detail p {
+  color: #eaf3f8;
+}
+.tuner-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.tuner-tags span {
+  padding: 3px 8px;
+  border: 1px solid #36576d;
+  background: #1d303d;
+  color: #b1d8ee;
+  font: .76rem/1.45 var(--mono);
+}
+
+/* Collapsible Broadcast Summary */
+.tuner-summary {
+  border: 1px solid var(--line);
+  background: #131c24;
+}
+.tuner-summary:hover {
+  border-color: var(--accent);
+}
+.tuner-summary summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  font: 500 .84rem/1.3 var(--mono);
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  user-select: none;
+}
+.tuner-summary summary::-webkit-details-marker {
+  display: none;
+}
+.tuner-summary summary:hover {
+  background: #1a2d3b;
+  color: #ffffff;
+}
+.tuner-summary-caret {
+  display: inline-block;
+  color: var(--accent);
+  transition: transform .14s steps(2);
+}
+.tuner-summary[open] .tuner-summary-caret {
+  transform: rotate(90deg);
+}
+.tuner-summary-meta {
+  margin-left: auto;
+  color: #82a3b8;
+  font-size: .74rem;
+}
+.tuner-mini-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 14px 14px;
+}
+.tuner-mini-card {
+  text-align: left;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tuner-mini-card span {
+  font: 500 .74rem/1.2 var(--mono);
+  color: var(--accent);
+}
+.tuner-mini-card strong {
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--soft);
+  line-height: 1.3;
+}
+.tuner-mini-card:hover,
+.tuner-mini-card[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #1a2d3a;
+}
+.tuner-mini-card[aria-pressed="true"] strong {
+  color: #ffffff;
+}
+
+/* =========================================================================
+   GIT LOG VIEW: Live Terminal `git log` & Packet Stream (Grounded, no float)
+   ========================================================================= */
+.git-shell {
+  border: 1px solid var(--line);
+  background: #101820;
+}
+.git-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  font: 500 .8rem/1.4 var(--mono);
+}
+.git-cmd {
+  color: #dff4ff;
+  text-align: left;
+}
+.git-cmd span {
+  color: var(--accent);
+}
+.git-cmd:hover {
+  color: var(--accent);
+}
+.git-uptime {
+  color: #8eb3c9;
+  font-size: .76rem;
+}
+.git-uptime code {
+  font: inherit;
+  color: var(--accent);
+  text-shadow: 0 0 8px rgba(118, 212, 255, .45);
+}
+.git-log {
+  position: relative;
+  list-style: none;
+  padding: 10px 0;
+  margin: 0;
+}
+.git-stream-track {
+  position: absolute;
+  left: 35px;
+  top: 38px;
+  bottom: 34px;
+  width: 6px;
+  z-index: 1;
+  background: linear-gradient(90deg, transparent 2px, rgba(139, 204, 244, .58) 2px 4px, transparent 4px);
+  overflow: hidden;
+  pointer-events: none;
+}
+.git-packet {
+  position: absolute;
+  left: 1px;
+  bottom: -24px;
+  width: 4px;
+  height: 24px;
+  background: linear-gradient(0deg, transparent, #e8f8ff 50%, #42dbff);
+  box-shadow: 0 0 12px #42dbff;
+}
+.git-packet.p2 {
+  animation-delay: -1.6s;
+}
+.git-commit {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 10px;
+  padding: 16px 22px 18px 8px;
+  border-left: 2px solid transparent;
+}
+.git-commit:hover {
+  background: #162531;
+  border-left-color: var(--accent);
+}
+.git-graph-cell {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding-top: 6px;
+}
+.git-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: #0f171e;
+  box-shadow: 0 0 10px rgba(139, 204, 244, .5);
+}
+.git-commit:first-child .git-dot,
+.git-commit:hover .git-dot {
+  background: #e6f6ff;
+  box-shadow: 0 0 16px rgba(155, 224, 255, .95);
+}
+.git-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font: 500 .8rem/1.3 var(--mono);
+}
+.git-year-tag {
+  padding: 2px 8px;
+  border: 1px solid #487897;
+  background: #162b39;
+  color: #e6f6ff;
+  text-shadow: 0 0 8px rgba(118, 212, 255, .45);
+  letter-spacing: .04em;
+  min-width: 11.5ch;
+  text-align: center;
+}
+.git-commit:hover .git-year-tag {
+  border-color: var(--accent);
+  color: #ffffff;
+}
+.git-hash {
+  color: #6b889b;
+}
+.git-branch {
+  color: #9ce1ff;
+}
+.git-diff {
+  margin-left: auto;
+  color: #6fd3a7;
+  font-size: .74rem;
+}
+.git-commit h3 {
+  margin-top: 8px;
+  font-size: 1.2rem;
+}
+.git-commit:hover h3 {
+  color: var(--accent);
+}
+.git-commit p {
+  margin-top: 6px;
+  color: var(--soft);
+  max-width: 66ch;
+  font-size: .96rem;
+}
+
+/* =========================================================================
+   MOTION RULES (respect prefers-reduced-motion)
+   ========================================================================= */
+@media (prefers-reduced-motion: no-preference) {
+  .exp-tab:hover,
+  .freq-station:hover,
+  .tuner-autoscan-switch:hover,
+  .tuner-summary summary:hover,
+  .tuner-mini-card:hover,
+  .git-cmd:hover {
+    animation: glitch .26s steps(2);
+  }
+  .exp-tab:active,
+  .tuner-autoscan-switch:active,
+  .tuner-mini-card:active {
+    animation: corrupt .16s steps(2);
+  }
+  .tuner-autoscan-switch:hover .switch,
+  .tuner-autoscan-switch:active .switch {
+    animation: switch-glitch .24s steps(2);
+  }
+  .exp-panel.is-switching {
+    animation: tuner-box-glitch .24s steps(2);
+  }
+
+  /* Radio View — static jitter placed BEFORE :hover so locked hover border glitch always wins */
+  .tuner-screen.is-static.is-jitter {
+    animation: tuner-static-jitter .2s steps(2);
+  }
+  .tuner-knob-wrap:not(.is-dragging-box):hover,
+  .freq-bar:not(.is-dragging-box):hover,
+  .tuner-screen:hover,
+  .tuner-summary:hover {
+    animation: tuner-box-glitch .26s steps(2);
+  }
+  .tuner-knob-wrap:hover .tuner-knob-label,
+  .freq-bar:hover .freq-readout,
+  .tuner-screen:hover .tuner-detail h3,
+  .tuner-screen:hover .tuner-year-range {
+    animation: text-glitch .26s steps(2);
+  }
+  .freq-needle:hover .freq-needle-beam {
+    animation: needle-glitch .26s steps(2);
+  }
+  .tuner-knob:hover .tuner-knob-dial {
+    animation: knob-glitch .26s steps(2);
+  }
+  .tuner-year-float {
+    animation: email-float 4.6s ease-in-out infinite;
+  }
+  .tuner-year-stage::after {
+    animation: email-halo-breathe 4.6s ease-in-out infinite;
+  }
+  .tuner-screen:hover .tuner-year-big,
+  .tuner-year-big.is-glitching,
+  .tuner-screen.is-tuning .tuner-year-big {
+    animation: email-neon-glitch .28s steps(2);
+  }
+  .tuner-screen:hover .tuner-year-big::before,
+  .tuner-year-big.is-glitching::before {
+    animation: email-slice-top .28s steps(2);
+  }
+  .tuner-screen:hover .tuner-year-big::after,
+  .tuner-year-big.is-glitching::after {
+    animation: email-slice-bot .28s steps(2);
+  }
+  .tuner-year-big.is-flickering {
+    animation: email-tube-flicker .24s steps(2);
+  }
+  .tuner-screen.is-tuning::after {
+    animation: holo-stage-snow .32s steps(6) both;
+  }
+  .tuner-screen.is-static .tuner-static-layer {
+    animation: static-snow-loop .38s steps(6) infinite;
+  }
+
+  /* Git Log View — grounded commits + flowing rail packets + CRT hover glitches */
+  .git-packet {
+    animation: git-stream-up 3.2s linear infinite;
+  }
+  .git-commit:hover > div:last-child {
+    animation: upcoming-glitch .26s steps(2);
+  }
+  .git-commit:hover .git-dot {
+    animation: icon-glitch .26s steps(2);
+  }
+  .git-commit:hover h3,
+  .git-commit:hover .git-year-tag {
+    animation: text-glitch .26s steps(2);
+  }
+
+  @keyframes git-stream-up {
+    0% { bottom: -26px; opacity: 0 }
+    15% { opacity: 1 }
+    85% { opacity: 1 }
+    100% { bottom: 100%; opacity: 0 }
+  }
+  @keyframes needle-glitch {
+    0% { transform: translateX(-2.5px) skewX(-6deg); box-shadow: -3px 0 0 #42dbff, 3px 0 0 #ff4f42 }
+    45% { transform: translateX(2.5px) skewX(6deg); box-shadow: 3px 0 0 #42dbff, -3px 0 0 #ff4f42; opacity: .78 }
+    100% { transform: none; opacity: 1 }
+  }
+  @keyframes knob-glitch {
+    0% { transform: translate(-2px, 0) skewX(-5deg); filter: drop-shadow(-3px 0 0 #42dbff) drop-shadow(3px 0 0 #ff4f42) }
+    45% { transform: translate(2px, -.5px) skewX(5deg); filter: drop-shadow(3px 0 0 #42dbff) drop-shadow(-3px 0 0 #ff4f42); opacity: .82 }
+    100% { transform: none; filter: none; opacity: 1 }
+  }
+  @keyframes static-snow-loop {
+    0% { background-position: 0 0, 0 -20%, 0 0 }
+    50% { background-position: 0 3px, 0 55%, 180px 260px }
+    100% { background-position: 0 0, 0 115%, 360px 480px }
+  }
+  @keyframes tuner-box-glitch {
+    0% {
+      transform: translate(-2.5px, 0) skewX(-1.5deg);
+      border-color: #42dbff;
+      box-shadow: -3px 0 0 rgba(66, 219, 255, .75), 3px 0 0 rgba(255, 79, 66, .65);
+      filter: brightness(1.16) contrast(1.18);
+    }
+    35% {
+      transform: translate(2.5px, -.5px) skewX(1.8deg);
+      border-color: #ff4f42;
+      box-shadow: 3px 0 0 rgba(66, 219, 255, .7), -3px 0 0 rgba(255, 79, 66, .65);
+      opacity: .88;
+    }
+    70% {
+      transform: translate(-1px, .5px) skewX(-.8deg);
+      border-color: var(--accent);
+      box-shadow: -1.5px 0 0 rgba(105, 221, 255, .5), 1.5px 0 0 rgba(255, 94, 77, .45);
+    }
+    100% {
+      transform: none;
+      border-color: var(--accent);
+      box-shadow: none;
+      filter: none;
+      opacity: 1;
+    }
+  }
+  @keyframes tuner-static-jitter {
+    0% { transform: translate(-3px, 0) skewX(-1.4deg); filter: contrast(1.26) }
+    50% { transform: translate(3px, -.5px) skewX(1.4deg); opacity: .86 }
+    100% { transform: none; filter: none; opacity: 1 }
+  }
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .tuner-mini-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 780px) {
+  .exp-head .divider {
+    display: none;
+  }
+  .exp-view-tabs {
+    width: 100%;
+  }
+  .exp-tab {
+    flex: 1;
+    justify-content: center;
+  }
+  .tuner-console {
+    grid-template-columns: 1fr;
+  }
+  .tuner-knob-wrap {
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 12px 16px;
+  }
+  .tuner-screen {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .git-diff { margin-left: 0 }
+}
