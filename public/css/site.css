@@ -294,11 +294,42 @@ h1::after {
   nav a.glitching {
     animation: nav-glitch .28s steps(2);
   }
-  :is(.brand, nav a, #vhs, #menu, #dead-drop, .button, .tuner button, .try-code, .mode-toggle button, .email, footer a, dialog form button, dialog .more):hover {
+  :is(.brand, nav a, #vhs, #menu, #dead-drop, .button, .tuner button, .try-code, .mode-toggle button, .copy-email, footer a, dialog form button, dialog .more):hover {
     animation: glitch .26s steps(2);
   }
-  :is(.brand, nav a, #vhs, #menu, #dead-drop, .button, .tuner button, .try-code, .mode-toggle button, .email, footer a, dialog form button, dialog .more):active {
+  :is(.brand, nav a, #vhs, #menu, #dead-drop, .button, .tuner button, .try-code, .mode-toggle button, .copy-email, footer a, dialog form button, dialog .more):active {
     animation: corrupt .16s steps(2);
+  }
+  .copy-email.is-glitching {
+    animation: corrupt .24s steps(2);
+  }
+  /* Floating neon email & periodic CRT glitches (float on .email, glitch on inner text so motion never resets). */
+  .email {
+    animation: email-float 4.8s ease-in-out infinite;
+    will-change: transform;
+  }
+  .email-stage::after {
+    animation: email-halo-breathe 4.8s ease-in-out infinite;
+  }
+  .email:hover .email-neon,
+  .email.is-glitching .email-neon {
+    animation: email-neon-glitch .3s steps(2);
+  }
+  .email:hover svg,
+  .email.is-glitching svg {
+    animation: icon-glitch .28s steps(2);
+  }
+  .email:active .email-neon {
+    animation: corrupt .16s steps(2);
+  }
+  .email.is-glitching .email-neon::before {
+    animation: email-slice-top .3s steps(2);
+  }
+  .email.is-glitching .email-neon::after {
+    animation: email-slice-bot .3s steps(2);
+  }
+  .email.is-flickering .email-neon {
+    animation: email-tube-flicker .24s steps(2);
   }
   #cry2-output-wrap.decoded {
     animation: upcoming-glitch .28s steps(2);
@@ -425,6 +456,64 @@ h1::after {
   }
   @keyframes tracking { from { transform: translateY(-100%) } to { transform: translateY(100vh) } }
   @keyframes cursor { 65% { opacity: .32 } }
+  @keyframes email-float {
+    0%, 100% { transform: translateY(-4.5px) rotate(-.35deg) }
+    50% { transform: translateY(4.5px) rotate(.35deg) }
+  }
+  @keyframes email-halo-breathe {
+    0%, 100% { opacity: .42; transform: scaleX(.94) }
+    50% { opacity: .78; transform: scaleX(1.04) }
+  }
+  @keyframes email-neon-glitch {
+    0% {
+      transform: translate(-3px, 0) skewX(-5deg);
+      text-shadow:
+        -4px 0 #42dbff,
+        4px 0 #ff4f42,
+        0 0 12px rgba(170, 232, 255, .9),
+        0 0 28px rgba(92, 196, 255, .62);
+      filter: brightness(1.22);
+    }
+    30% {
+      transform: translate(3.5px, -.6px) skewX(6deg);
+      text-shadow:
+        4px 0 #42dbff,
+        -4px 0 #ff4f42,
+        0 0 8px rgba(150, 224, 255, .65);
+      opacity: .8;
+    }
+    60% {
+      transform: translate(-2px, .6px) skewX(-3deg);
+      text-shadow:
+        -3px .5px #69ddff,
+        3px -.5px #ff5e4d,
+        0 0 18px rgba(118, 212, 255, .75);
+      filter: contrast(1.28);
+    }
+    85% {
+      transform: translate(1.2px, 0) skewX(1.5deg);
+      opacity: .92;
+    }
+    100% { transform: none; filter: none; opacity: 1 }
+  }
+  @keyframes email-slice-top {
+    0% { opacity: .9; transform: translate(-6px, -1px); clip-path: inset(0 0 54% 0) }
+    35% { opacity: .82; transform: translate(5px, 0); clip-path: inset(12% 0 44% 0) }
+    70% { opacity: .55; transform: translate(-3px, 1px); clip-path: inset(0 0 64% 0) }
+    100% { opacity: 0; transform: none }
+  }
+  @keyframes email-slice-bot {
+    0% { opacity: .88; transform: translate(6px, 1px); clip-path: inset(54% 0 0 0) }
+    35% { opacity: .78; transform: translate(-5px, 0); clip-path: inset(46% 0 10% 0) }
+    70% { opacity: .5; transform: translate(3px, -1px); clip-path: inset(62% 0 0 0) }
+    100% { opacity: 0; transform: none }
+  }
+  @keyframes email-tube-flicker {
+    0%, 100% { opacity: 1 }
+    25% { opacity: .52; filter: brightness(.75) }
+    50% { opacity: .96; filter: brightness(1.18) }
+    72% { opacity: .66 }
+  }
 }
 /* Project index */
 .section { padding-block: clamp(40px, 4.2vw, 72px) 22px }
@@ -469,7 +558,7 @@ h3, dt { font-size: 1.32rem; letter-spacing: -.025em; font-weight: 650; line-hei
 h3 a { display: flex; align-items: center; justify-content: space-between }
 h3 a svg { color: var(--accent); width: 19px; height: 19px }
 h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1 }
-.description p, .timeline p { margin-top: 9px; color: var(--soft) }
+.description p { margin-top: 9px; color: var(--soft) }
 .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; padding-top: 20px }
 .tags span {
   background: #1d303d;
@@ -483,17 +572,129 @@ h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1 }
 .skills { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 7% }
 .skills div { border-left: 2px solid #5482a1; padding: 5px 22px }
 dd { margin-top: 9px; color: var(--soft); font: .935rem/1.8 var(--mono); text-wrap: balance }
-.timeline { list-style: none; padding: 0 }
-.timeline li { display: grid; grid-template-columns: 22% 1fr; gap: 16px }
-.timeline span { color: var(--accent); font: 500 .95rem/1.9 var(--mono) }
-.timeline div { border-left: 1px solid var(--line); padding: 0 0 32px 34px; position: relative }
-.timeline div::before { content: ""; position: absolute; top: 9px; left: -5px; width: 9px; height: 9px; background: var(--accent) }
-.timeline p { max-width: 68ch }
-.timeline li:last-child div { padding-bottom: 0 }
 #contact { padding-bottom: 70px }
 #contact p { color: var(--soft) }
-.email { width: fit-content; gap: 10px; font-size: clamp(1.125rem, 3vw, 2.25rem); font-weight: 600; margin-top: 6px }
-.email svg { width: .85em }
+.email-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 8px;
+}
+.email-stage {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  padding: 16px 0 22px;
+}
+.copy-email {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #497592;
+  background: #131c24;
+  color: var(--accent);
+  font: 500 .8rem/1 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  touch-action: manipulation;
+}
+.copy-email:hover {
+  border-color: var(--accent);
+  background: #1a3446;
+  color: #ffffff;
+}
+.copy-email.is-copied {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0e1b23;
+}
+[data-vhs=on] .copy-email {
+  box-shadow: -1.5px 0 0 #4ddbff44, 1.5px 0 0 #ff59473d;
+}
+.email-stage::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 10%;
+  bottom: 4px;
+  height: 10px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(118, 212, 255, .32) 0%, rgba(92, 196, 255, .12) 48%, transparent 76%);
+  filter: blur(5px);
+}
+.email {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  gap: 12px;
+  font-size: clamp(1.125rem, 3.1vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  color: #e6f6ff;
+  transition: color .2s ease;
+}
+.email-neon {
+  position: relative;
+  display: inline-block;
+  color: #e6f6ff;
+  text-shadow:
+    0 0 6px rgba(190, 236, 255, .72),
+    0 0 18px rgba(118, 212, 255, .46),
+    0 0 38px rgba(92, 196, 255, .26);
+  transition: color .2s ease, text-shadow .2s ease;
+}
+[data-vhs=on] .email-neon {
+  text-shadow:
+    -1.6px 0 rgba(66, 219, 255, .56),
+    1.6px 0 rgba(255, 79, 66, .44),
+    0 0 8px rgba(190, 236, 255, .78),
+    0 0 22px rgba(118, 212, 255, .52),
+    0 0 42px rgba(92, 196, 255, .3);
+}
+.email-neon::before,
+.email-neon::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+}
+.email-neon::before {
+  color: #8ee8ff;
+  text-shadow: -2px 0 #42dbff, 0 0 12px rgba(66, 219, 255, .7);
+}
+.email-neon::after {
+  color: #ffd3cc;
+  text-shadow: 2px 0 #ff4f42, 0 0 12px rgba(255, 79, 66, .55);
+}
+.email:hover,
+.email:hover .email-neon {
+  color: #ffffff;
+}
+.email:hover .email-neon {
+  text-shadow:
+    -1.8px 0 rgba(66, 219, 255, .64),
+    1.8px 0 rgba(255, 79, 66, .5),
+    0 0 10px rgba(220, 246, 255, .92),
+    0 0 26px rgba(118, 212, 255, .66),
+    0 0 48px rgba(92, 196, 255, .4);
+}
+.email svg {
+  width: .85em;
+  color: var(--accent);
+  filter: drop-shadow(0 0 6px rgba(118, 212, 255, .62));
+  transition: transform .2s ease, filter .2s ease, color .2s ease;
+}
+.email:hover svg {
+  color: #ffffff;
+  filter: drop-shadow(0 0 10px rgba(190, 236, 255, .9));
+}
 footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; border-top: 1px solid var(--line); padding: 28px 0 }
 .carrier { font: 500 .8rem/1.5 var(--mono); color: #8c9ea9; letter-spacing: .04em }
 .carrier code { font: inherit; color: var(--soft) }
@@ -631,10 +832,6 @@ dialog .more { margin-top: 22px; width: fit-content }
   .tuner { bottom: 12px; right: 5%; font-size: .72rem }
   #channel { gap: 8px; padding: 0 10px }
   .description { padding: 22px }
-  .timeline li { display: block; border-left: 1px solid var(--line); padding-left: 22px }
-  .timeline div { padding-left: 0; border: 0 }
-  .timeline div::before { left: -27px; top: -19px }
-  .timeline span { font-size: .875rem }
   h3, dt { font-size: 1.18rem }
   dialog .more { font-size: .9rem }
   .carrier { order: 1; width: 100%; text-align: center }

@@ -10,9 +10,11 @@
   <link rel="stylesheet" href="public/css/site.css">
   <link rel="stylesheet" href="public/css/holograms.css">
   <link rel="stylesheet" href="public/css/achievements.css">
+  <link rel="stylesheet" href="public/css/experience.css">
   <script src="public/js/site.js" defer></script>
   <script src="public/js/holograms.js" defer></script>
   <script src="public/js/achievements.js" defer></script>
+  <script src="public/js/experience.js" defer></script>
   <script src="public/js/ciphers.js" defer></script>
   <script src="public/js/visual-codes.js" defer></script>
 </head>
@@ -251,18 +253,188 @@
     </section>
 
     <section id="experience" class="wrap section">
-      <div class="section-head"><h2>Experience</h2><span class="divider"></span></div>
-      <ol class="timeline">
-        <li><span>2024 – now</span><div><h3>Python and Data engineering &amp; freelance developer</h3><p>Working in automating internal processes, database migration, data pipelines and started taking freelance projects.</p></div></li>
-        <li><span>2021 – 2024</span><div><h3>Software engineer</h3><p>I built APIs and maintained existing services with Python, PHP and MySQL. I also worked on data analysis and used AWS for compute and storage.</p></div></li>
-        <li><span>2019 – 2021</span><div><h3>Web development intern</h3><p>I maintained an API and built a website from scratch using Python, PHP and MySQL.</p></div></li>
-        <li><span>2018</span><div><h3>First web internship</h3><p>I built and updated pages for a school, from static HTML to dynamic pages backed by PHP and Oracle.</p></div></li>
-      </ol>
+      <div class="section-head exp-head">
+        <h2>Experience</h2>
+        <span class="divider"></span>
+        <div class="exp-view-tabs" role="tablist" aria-label="Experience view mode">
+          <button type="button" class="exp-tab" id="tab-radio" role="tab" aria-selected="true" aria-controls="panel-radio" data-view="radio">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 3 5 4 5-4M3 7h18v13H3zM7 11h7v5H7zM17 11h1m-1 4h1"/></svg>
+            Radio View
+          </button>
+          <button type="button" class="exp-tab" id="tab-git" role="tab" aria-selected="false" aria-controls="panel-git" data-view="git">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="6" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="12" r="2.5"/><path d="M7 8.5v7M9.5 6.8C13.5 7.5 14.5 9.5 14.8 10.7"/></svg>
+            Git Log
+          </button>
+        </div>
+      </div>
+
+      <div class="exp-panel" id="panel-radio" role="tabpanel" aria-labelledby="tab-radio">
+        <div class="tuner-deck">
+          <div class="tuner-console">
+            <div class="tuner-knob-wrap">
+              <span class="tuner-knob-label">FINE TUNE</span>
+              <div class="tuner-knob" id="tuner-knob" role="slider" tabindex="0" aria-label="Rotary frequency potentiometer" aria-valuemin="0" aria-valuemax="100" aria-valuenow="92" title="Spin clockwise / counter-clockwise or scroll to tune">
+                <div class="tuner-knob-ticks" aria-hidden="true"></div>
+                <div class="tuner-knob-dial" aria-hidden="true">
+                  <div class="tuner-knob-rotor" id="tuner-knob-rotor">
+                    <span class="tuner-knob-notch"></span>
+                  </div>
+                </div>
+              </div>
+              <span class="tuner-knob-sub" id="tuner-knob-readout">LOCK 100%</span>
+            </div>
+
+            <div class="freq-bar">
+              <div class="freq-head">
+                <span>CAREER BAND · 2018 — NOW</span>
+                <span class="freq-readout" id="freq-readout">2024.0 MHz · LOCKED</span>
+              </div>
+              <div class="freq-track" id="freq-track" role="tablist" aria-label="Experience years">
+                <button type="button" class="freq-station" style="left: 8%" role="tab" data-role="2018" data-pos="0.08" aria-selected="false">2018</button>
+                <button type="button" class="freq-station" style="left: 36%" role="tab" data-role="2019" data-pos="0.36" aria-selected="false">2019</button>
+                <button type="button" class="freq-station" style="left: 64%" role="tab" data-role="2021" data-pos="0.64" aria-selected="false">2021</button>
+                <button type="button" class="freq-station" style="left: 92%" role="tab" data-role="2024" data-pos="0.92" aria-selected="true">2024 – NOW</button>
+                <div class="freq-needle" id="freq-needle" role="slider" tabindex="0" aria-label="Frequency tuner needle" aria-valuemin="2018" aria-valuemax="2024" aria-valuenow="2024" style="left: 92%">
+                  <span class="freq-needle-beam" aria-hidden="true"></span>
+                </div>
+              </div>
+              <div class="freq-foot">
+                <span class="freq-hint">Drag needle, spin dial, or click a year · leave between years for static</span>
+                <button type="button" class="tuner-autoscan-switch" id="tuner-autoscan" aria-pressed="false" aria-label="Auto-scan career frequencies">
+                  AUTO-SCAN <span class="switch"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tuner-screen" id="tuner-screen" aria-live="polite" style="--interference: 0">
+            <div class="tuner-static-layer" aria-hidden="true"></div>
+            <div class="tuner-year-box">
+              <div class="tuner-year-stage">
+                <div class="tuner-year-float">
+                  <span class="tuner-year-big" id="tuner-year-big" data-text="2024">2024</span>
+                </div>
+              </div>
+              <span class="tuner-year-range" id="tuner-year-range">2024 – now</span>
+              <div class="tuner-meter-head">
+                <span>SIGNAL</span>
+                <span id="tuner-signal-pct">100%</span>
+              </div>
+              <div class="tuner-meter" aria-hidden="true"><span class="tuner-meter-fill" id="tuner-meter-fill"></span></div>
+            </div>
+            <div class="tuner-detail">
+              <h3 id="tuner-title">Python and Data engineering &amp; freelance developer</h3>
+              <p id="tuner-desc">Working in automating internal processes, database migration, data pipelines and started taking freelance projects.</p>
+              <div class="tuner-tags" id="tuner-tags">
+                <span>Python</span><span>Data Pipelines</span><span>DB Migration</span><span>Automation</span><span>Freelance</span><span>AI</span>
+              </div>
+            </div>
+          </div>
+
+          <details class="tuner-summary" id="tuner-summary">
+            <summary>
+              <span class="tuner-summary-caret" aria-hidden="true">&gt;</span>
+              Broadcast summary
+              <span class="tuner-summary-meta">2018 → NOW · synced with dial</span>
+            </summary>
+            <div class="tuner-mini-strip" aria-label="Quick chapter index">
+              <button type="button" class="tuner-mini-card" data-role="2018" aria-pressed="false">
+                <span>2018</span>
+                <strong>First web internship</strong>
+              </button>
+              <button type="button" class="tuner-mini-card" data-role="2019" aria-pressed="false">
+                <span>2019 – 2021</span>
+                <strong>Web development intern</strong>
+              </button>
+              <button type="button" class="tuner-mini-card" data-role="2021" aria-pressed="false">
+                <span>2021 – 2024</span>
+                <strong>Software engineer</strong>
+              </button>
+              <button type="button" class="tuner-mini-card" data-role="2024" aria-pressed="true">
+                <span>2024 – now</span>
+                <strong>Python &amp; Data eng. / Freelance</strong>
+              </button>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="exp-panel" id="panel-git" role="tabpanel" aria-labelledby="tab-git" hidden>
+        <div class="git-shell">
+          <div class="git-header">
+            <button type="button" class="git-cmd" id="replay-git-decode" title="Replay cipher decode"><span>$</span> git log --career --graph --since=2018</button>
+            <span class="git-uptime">uptime: <code id="git-uptime-val">8y 337d · :00</code></span>
+          </div>
+          <ol class="git-log">
+            <li class="git-stream-track" aria-hidden="true">
+              <span class="git-packet"></span>
+              <span class="git-packet p2"></span>
+            </li>
+            <li class="git-commit">
+              <div class="git-graph-cell" aria-hidden="true"><span class="git-dot"></span></div>
+              <div>
+                <div class="git-meta">
+                  <span class="git-year-tag" data-label="[2024..NOW]">[2024..NOW]</span>
+                  <span class="git-hash">a7f24c</span>
+                  <span class="git-branch">(HEAD -&gt; main)</span>
+                  <span class="git-diff">+pipelines +migration +freelance +ai</span>
+                </div>
+                <h3>Python and Data engineering &amp; freelance developer</h3>
+                <p>Working in automating internal processes, database migration, data pipelines and started taking freelance projects.</p>
+              </div>
+            </li>
+            <li class="git-commit">
+              <div class="git-graph-cell" aria-hidden="true"><span class="git-dot"></span></div>
+              <div>
+                <div class="git-meta">
+                  <span class="git-year-tag" data-label="[2021..2024]">[2021..2024]</span>
+                  <span class="git-hash">9c4b21</span>
+                  <span class="git-branch">(tag: v2.0)</span>
+                  <span class="git-diff">+apis +aws +analytics</span>
+                </div>
+                <h3>Software engineer</h3>
+                <p>I built APIs and maintained existing services with Python, PHP and MySQL. I also worked on data analysis and used AWS for compute and storage.</p>
+              </div>
+            </li>
+            <li class="git-commit">
+              <div class="git-graph-cell" aria-hidden="true"><span class="git-dot"></span></div>
+              <div>
+                <div class="git-meta">
+                  <span class="git-year-tag" data-label="[2019..2021]">[2019..2021]</span>
+                  <span class="git-hash">5d1e19</span>
+                  <span class="git-branch">(tag: v1.0)</span>
+                  <span class="git-diff">+python +php +mysql</span>
+                </div>
+                <h3>Web development intern</h3>
+                <p>I maintained an API and built a website from scratch using Python, PHP and MySQL.</p>
+              </div>
+            </li>
+            <li class="git-commit">
+              <div class="git-graph-cell" aria-hidden="true"><span class="git-dot"></span></div>
+              <div>
+                <div class="git-meta">
+                  <span class="git-year-tag" data-label="[2018]">[2018]</span>
+                  <span class="git-hash">0018a0</span>
+                  <span class="git-branch">(root-commit)</span>
+                  <span class="git-diff">+html +php +oracle</span>
+                </div>
+                <h3>First web internship</h3>
+                <p>I built and updated pages for a school, from static HTML to dynamic pages backed by PHP and Oracle.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
     </section>
     <section id="contact" class="wrap section">
       <div class="section-head"><h2>Contact</h2><span class="divider"></span></div>
       <p>Have a project in mind or a cipher to share?</p>
-      <a class="email" href="mailto:tiago.neiva@tutanota.com">tiago.neiva@tutanota.com <svg aria-hidden="true"><use href="#external"/></svg></a>
+      <div class="email-row">
+        <div class="email-stage">
+          <a class="email" href="mailto:tiago.neiva@tutanota.com"><span class="email-neon" data-text="tiago.neiva@tutanota.com">tiago.neiva@tutanota.com</span> <svg aria-hidden="true"><use href="#external"/></svg></a>
+        </div>
+        <button hidden type="button" class="copy-email" data-copy-email="tiago.neiva@tutanota.com" aria-label="Copy email address">[COPY]</button>
+      </div>
       <p id="global-counter" class="mystery-counter" hidden>this number counts something: <code id="global-counter-value">0</code></p>
     </section>
   </main>

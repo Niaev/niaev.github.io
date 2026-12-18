@@ -4,14 +4,29 @@
 
 /* Subtle global completion counter in the Contact section */
 .mystery-counter {
-  margin-top: 26px;
+  margin-top: 20px;
   font: 500 .8rem/1.5 var(--mono);
   color: #778a96;
   letter-spacing: .04em;
+  width: fit-content;
 }
 .mystery-counter code {
+  display: inline-block;
+  min-width: 1.6ch;
   font: inherit;
   color: var(--accent);
+  text-shadow: 0 0 8px rgba(118, 212, 255, .42);
+  transition: color .12s ease, text-shadow .12s ease;
+}
+.mystery-counter.is-glitching {
+  color: #9bb1bf;
+}
+.mystery-counter code.is-glitching {
+  color: #f2fbff;
+  text-shadow:
+    -2.5px 0 #42dbff,
+    2.5px 0 #ff4f42,
+    0 0 12px rgba(170, 232, 255, .85);
 }
 
 /* Header Back to home link on minimal secondary pages */
@@ -577,11 +592,28 @@
   .sanctuary-info-btn:active {
     animation: corrupt .16s steps(2);
   }
+  .mystery-counter.is-glitching {
+    animation: counter-line-jitter .28s steps(2);
+  }
+  .mystery-counter code.is-glitching {
+    animation: counter-digit-glitch .28s steps(2);
+  }
   .light-point.is-growing {
     animation: sanctuary-point .8s cubic-bezier(.22, .85, .36, 1) forwards;
   }
   .light-flash.is-flashing {
     animation: sanctuary-flash .46s cubic-bezier(.15, .85, .35, 1) forwards;
+  }
+  @keyframes counter-line-jitter {
+    0% { transform: translate(-1.5px, 0); opacity: .88 }
+    45% { transform: translate(1.5px, 0); opacity: .76 }
+    100% { transform: none; opacity: 1 }
+  }
+  @keyframes counter-digit-glitch {
+    0% { transform: translate(2.5px, -.5px) skewX(-10deg); filter: brightness(1.3) }
+    35% { transform: translate(-3px, .5px) skewX(12deg); opacity: .72 }
+    70% { transform: translate(1.5px, 0) skewX(-5deg); filter: contrast(1.4) }
+    100% { transform: none; filter: none; opacity: 1 }
   }
   @keyframes sanctuary-point {
     0% { opacity: 0; transform: translate(-50%, -50%) scale(.1) }
