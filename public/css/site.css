@@ -303,11 +303,13 @@ h1::after {
   #cry2-output-wrap.decoded {
     animation: upcoming-glitch .28s steps(2);
   }
-  .cards article:hover .cover {
-    animation: cover-glitch .28s steps(2);
-  }
-  .cards article:hover h3 a {
-    animation: text-glitch .26s steps(2);
+  @media (hover: hover) and (pointer: fine) {
+    .cards article:not(:has(.holo-corner:hover, .try-code:hover)):hover .cover {
+      animation: cover-glitch .28s steps(2);
+    }
+    .cards article:not(:has(.holo-corner:hover, .try-code:hover)):hover h3 a {
+      animation: text-glitch .26s steps(2);
+    }
   }
   .upcoming article:hover {
     animation: upcoming-glitch .26s steps(2);
@@ -466,7 +468,7 @@ article { display: flex; flex-direction: column; position: relative; border: 1px
 h3, dt { font-size: 1.32rem; letter-spacing: -.025em; font-weight: 650; line-height: 1.35 }
 h3 a { display: flex; align-items: center; justify-content: space-between }
 h3 a svg { color: var(--accent); width: 19px; height: 19px }
-h3 a::after { content: ""; position: absolute; inset: 0 }
+h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1 }
 .description p, .timeline p { margin-top: 9px; color: var(--soft) }
 .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; padding-top: 20px }
 .tags span {
@@ -476,7 +478,7 @@ h3 a::after { content: ""; position: absolute; inset: 0 }
   padding: 3px 8px;
   font: .78rem/1.45 var(--mono);
 }
-.try-code { position: relative; margin-left: auto; gap: 5px; font-size: .81rem; min-height: 28px }
+.try-code { position: relative; z-index: 3; margin-left: auto; gap: 5px; font-size: .81rem; min-height: 28px; touch-action: manipulation }
 /* Profile */
 .skills { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 7% }
 .skills div { border-left: 2px solid #5482a1; padding: 5px 22px }
@@ -636,6 +638,16 @@ dialog .more { margin-top: 22px; width: fit-content }
   h3, dt { font-size: 1.18rem }
   dialog .more { font-size: .9rem }
   .carrier { order: 1; width: 100%; text-align: center }
+}
+@media (hover: none), (pointer: coarse) {
+  .cards h3 a::after { content: none }
+  .cards h3 a { min-height: 44px }
+  .cards .try-code {
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 1px solid #36576d;
+    background: #142430;
+  }
 }
 @media (max-width: 380px) {
   .section-head { flex-wrap: wrap; justify-content: space-between; gap: 8px }

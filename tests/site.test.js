@@ -1,5 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const {
   selectActiveSectionIndex,
   channelState,
@@ -56,4 +58,23 @@ test('shouldAutoRotate requires motion allowed, rotation active, image ready, in
   assert.equal(shouldAutoRotate({ ...active, ready: false }), false);
   assert.equal(shouldAutoRotate({ ...active, inView: false }), false);
   assert.equal(shouldAutoRotate({ ...active, hidden: true }), false);
+});
+
+test('project card links open in a new tab with rel="noopener noreferrer"', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const projectLinks = [...html.matchAll(/<h3><a\s+([^>]+)>/g)].map(match => match[1]);
+  assert.equal(projectLinks.length, 6);
+  for (const attrs of projectLinks) {
+    assert.match(attrs, /target="_blank"/);
+    assert.match(attrs, /rel="noopener noreferrer"/);
+  }
+});
+
+test('touch devices disable stretched project card overlay and enlarge cipher button targets', () => {
+  const siteCss = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'site.css'), 'utf8');
+  const holoCss = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'holograms.css'), 'utf8');
+  assert.match(siteCss, /@media \(hover: none\), \(pointer: coarse\)\s*\{[\s\S]*?\.cards h3 a::after\s*\{\s*content:\s*none\s*\}/);
+  assert.match(siteCss, /h3 a::after\s*\{[^}]*z-index:\s*1/);
+  assert.match(siteCss, /\.try-code\s*\{[^}]*z-index:\s*3/);
+  assert.match(holoCss, /\.holo-corner\s*\{[^}]*z-index:\s*3/);
 });
