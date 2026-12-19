@@ -69,9 +69,20 @@ header {
   align-items: center;
 }
 .bar { height: calc(var(--bar) - 1px); justify-content: space-between }
-.brand { font: 700 1.65rem/1 "Space Grotesk", sans-serif; letter-spacing: -.055em }
+.brand {
+  font: 700 1.65rem/1 "Space Grotesk", sans-serif;
+  letter-spacing: -.055em;
+  white-space: nowrap;
+  min-width: 14.5rem;
+}
 .brand img { margin-right: 11px }
-.brand span { color: var(--accent) }
+.brand .brand-cursor { color: var(--accent) }
+.identity-text { white-space: pre }
+.identity-text.is-selected {
+  background: #255a82;
+  color: #ffffff;
+  box-shadow: 0 0 0 1px #4b8db8aa;
+}
 nav, #vhs { font: 500 .9rem/1.5 var(--mono) }
 nav { gap: clamp(20px, 3vw, 52px); color: var(--soft) }
 nav a { position: relative; padding-block: 10px }
@@ -166,9 +177,16 @@ nav [aria-current]::after { content: "]"; position: absolute; right: -.85em }
 h1 {
   display: flex;
   align-items: baseline;
-  font: 500 clamp(6.25rem, 8.8vw, 8.5rem)/1 var(--mono);
+  font: 500 clamp(3.6rem, 8.8vw, 8.5rem)/1 var(--mono);
   letter-spacing: -.07em;
   margin: 12px 0 24px -.05em;
+  min-height: 1em;
+  white-space: nowrap;
+}
+h1::before {
+  content: "\200B";
+  width: 0;
+  overflow: hidden;
 }
 h1::after {
   content: "";
@@ -286,7 +304,7 @@ h1::after {
     animation: tracking 9s linear infinite;
   }
   [data-vhs=on] h1 { animation: chroma 7.5s steps(1) infinite }
-  h1::after, .brand span { animation: cursor 1.3s steps(1) infinite }
+  h1::after, .brand .brand-cursor { animation: cursor 1.3s steps(1) infinite }
   :is(#beacon, #moon):not(:hover, :focus-visible)::after {
     animation: signal 4s ease-out infinite;
   }
@@ -781,6 +799,7 @@ dialog .more { margin-top: 22px; width: fit-content }
 }
 @media (max-width: 1100px) {
   .wrap { width: 90% }
+  nav { gap: clamp(14px, 2.2vw, 36px) }
   .scene { left: auto; width: 1180px; right: -9% }
   .scene::after { background: linear-gradient(90deg, #151c22 35%, #151c22d9 44%, transparent 65%) }
   .bio { max-width: 43vw }
@@ -795,7 +814,7 @@ dialog .more { margin-top: 22px; width: fit-content }
 @media (max-width: 900px) {
   :root { --bar: 66px }
   .bar { flex-wrap: wrap; height: auto; min-height: calc(var(--bar) - 1px) }
-  .brand { margin-right: auto }
+  .brand { margin-right: auto; min-width: 0 }
   #menu:not([hidden]) { display: flex; margin-left: 22px; padding: 10px 0 10px 8px }
   nav { width: 100%; order: 1; justify-content: space-evenly; padding-block: 5px; flex-wrap: wrap }
   header:has(#menu[hidden]) { position: static }
@@ -809,7 +828,7 @@ dialog .more { margin-top: 22px; width: fit-content }
   .upcoming article { flex-direction: column; align-items: start }
 }
 @media (max-width: 740px) {
-  .brand { font-size: 1.4rem }
+  .brand { font-size: clamp(1.05rem, 4.4vw, 1.4rem) }
   .brand img { width: 28px; height: 28px; margin-right: 8px }
   #vhs { gap: 7px; font-size: .8125rem }
   #vhs svg { width: 18px }
@@ -819,7 +838,7 @@ dialog .more { margin-top: 22px; width: fit-content }
   .scene { position: relative; order: 1; width: 160%; left: -60%; right: auto; margin-top: 18px; aspect-ratio: 2.5 }
   .scene::after { background: linear-gradient(#151c22, transparent 10%, transparent 87%, #0d161f88) }
   .prompt { font-size: .79rem }
-  h1 { font-size: min(23vw, 6.25rem); margin-block: 9px 18px }
+  h1 { font-size: clamp(2.1rem, 11.2vw, 4.75rem); margin-block: 9px 18px }
   .bio { max-width: 31em; font-size: 1.0625rem }
   .actions { margin-top: 24px }
   .button { padding-inline: 16px; gap: 9px; min-height: 45px }

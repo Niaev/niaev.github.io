@@ -3,6 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {
+  IDENTITY_NAMES,
+  IDENTITY_TIMINGS,
+  nextIdentityIndex,
   selectActiveSectionIndex,
   channelState,
   channelRotationDelay,
@@ -165,4 +168,30 @@ test('Contact, Skills, and unified Experience section (Radio View + Git Log) are
   assert.equal(fs.existsSync(path.join(__dirname, '..', 'motion-lab')), false);
   assert.equal(fs.existsSync(path.join(__dirname, '..', 'public', 'css', 'motion-lab.css')), false);
   assert.equal(fs.existsSync(path.join(__dirname, '..', 'public', 'js', 'motion-lab.js')), false);
+});
+
+test('IDENTITY_NAMES cycles niaev -> tiag0nes -> Tiago Andrade and wires both hero and header', () => {
+  assert.deepEqual(IDENTITY_NAMES, ['niaev', 'tiag0nes', 'Tiago Andrade']);
+  assert.equal(nextIdentityIndex(0), 1);
+  assert.equal(nextIdentityIndex(1), 2);
+  assert.equal(nextIdentityIndex(2), 0);
+  assert.ok(IDENTITY_TIMINGS.holdMs > 0);
+  assert.ok(IDENTITY_TIMINGS.selectHoldMs > 0);
+  assert.ok(IDENTITY_TIMINGS.postDeletePauseMs > 0);
+  assert.ok(IDENTITY_TIMINGS.typeCharMs > 0);
+
+  const homeHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const siteCss = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'site.css'), 'utf8');
+
+  // Both header brand and hero h1 have synchronized identity-text targets
+  assert.match(homeHtml, /<a class="brand"[^>]*>[\s\S]*?<span class="identity-text" data-identity-text aria-hidden="true">niaev<\/span><span class="brand-cursor" aria-hidden="true">_<\/span><\/a>/);
+  assert.match(homeHtml, /<h1 id="name"[^>]*><span class="identity-text" data-identity-text aria-hidden="true">niaev<\/span><\/h1>/);
+  assert.match(siteCss, /\.identity-text\.is-selected\s*\{[\s\S]*?background:\s*#255a82/);
+  assert.match(siteCss, /\.brand \.brand-cursor\s*\{/);
+
+  // Subpage headers use the same brand markup
+  for (const relPath of ['achievements/index.html', 'sample/index.html', 'darkness-never-won/index.html']) {
+    const html = fs.readFileSync(path.join(__dirname, '..', relPath), 'utf8');
+    assert.match(html, /<a class="brand"[^>]*>[\s\S]*?<span class="identity-text" data-identity-text aria-hidden="true">niaev<\/span><span class="brand-cursor" aria-hidden="true">_<\/span><\/a>/);
+  }
 });

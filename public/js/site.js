@@ -3,6 +3,18 @@
   const BOTTOM_TARGET_TOP_PX = 65;
   const CHANNEL_MIN_DELAY_MS = 6000;
   const CHANNEL_DELAY_SPAN_MS = 4000;
+  const IDENTITY_NAMES = ['niaev', 'tiag0nes', 'Tiago Andrade'];
+  const IDENTITY_TIMINGS = {
+    holdMs: 3200,
+    selectHoldMs: 220,
+    postDeletePauseMs: 180,
+    typeCharMs: 65
+  };
+
+  function nextIdentityIndex(currentIndex, names = IDENTITY_NAMES) {
+    if (!names.length) return 0;
+    return (currentIndex + 1) % names.length;
+  }
 
   function selectActiveSectionIndex(sectionTops, { atBottom = false, targetIndex = -1 } = {}) {
     let index = -1;
@@ -457,7 +469,121 @@
     });
   }
 
+  function setupIdentityCycler(
+    root,
+    targets = [...document.querySelectorAll('[data-identity-text]')],
+    timings = IDENTITY_TIMINGS,
+    names = IDENTITY_NAMES
+  ) {
+    if (!targets.length || !names.length) return null;
+
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let timerId = 0;
+    let runId = 0;
+    let index = 0;
+
+    const isMotionAllowed = () => (
+      !motion.matches &&
+      root.dataset.reducedMotion !== 'sim' &&
+      !document.hidden
+    );
+
+    const setAllText = text => {
+      targets.forEach(el => {
+        el.textContent = text;
+      });
+    };
+
+    const setAllSelected = selected => {
+      targets.forEach(el => {
+        el.classList.toggle('is-selected', selected);
+      });
+    };
+
+    function stop(resetToFirst = false) {
+      runId += 1;
+      clearTimeout(timerId);
+      timerId = 0;
+      setAllSelected(false);
+      if (resetToFirst) {
+        index = 0;
+      }
+      setAllText(names[index]);
+    }
+
+    function wait(ms, token, callback) {
+      clearTimeout(timerId);
+      timerId = setTimeout(() => {
+        if (token !== runId || !isMotionAllowed()) return;
+        callback();
+      }, ms);
+    }
+
+    function runStep(token) {
+      if (token !== runId || !isMotionAllowed()) return;
+      wait(timings.holdMs, token, () => {
+        // Shift+End highlight
+        setAllSelected(true);
+        wait(timings.selectHoldMs, token, () => {
+          // Delete
+          setAllSelected(false);
+          setAllText('');
+          index = nextIdentityIndex(index, names);
+          const nextName = names[index];
+          wait(timings.postDeletePauseMs, token, () => {
+            let charPos = 0;
+            const typeNext = () => {
+              if (token !== runId || !isMotionAllowed()) return;
+              charPos += 1;
+              setAllText(nextName.slice(0, charPos));
+              if (charPos < nextName.length) {
+                wait(timings.typeCharMs, token, typeNext);
+              } else {
+                runStep(token);
+              }
+            };
+            typeNext();
+          });
+        });
+      });
+    }
+
+    function sync() {
+      const reduced = motion.matches || root.dataset.reducedMotion === 'sim';
+      if (reduced) {
+        stop(true);
+        return;
+      }
+      if (document.hidden) {
+        stop(false);
+        return;
+      }
+      if (!timerId) {
+        runId += 1;
+        setAllSelected(false);
+        setAllText(names[index]);
+        runStep(runId);
+      }
+    }
+
+    document.addEventListener('visibilitychange', sync);
+    motion.addEventListener?.('change', sync);
+
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(sync).observe(root, {
+        attributes: true,
+        attributeFilter: ['data-reduced-motion']
+      });
+    }
+
+    sync();
+    return { sync, stop };
+  }
+
   const exportsObject = {
+    IDENTITY_NAMES,
+    IDENTITY_TIMINGS,
+    nextIdentityIndex,
     selectActiveSectionIndex,
     channelState,
     channelRotationDelay,
@@ -488,9 +614,10 @@
     setupSectionTracking(root, nav, trackedLinks, sections);
     setupCoverTuner(root, vhs, mountains);
     setupCopyEmailButtons(root);
+    const identityCycler = setupIdentityCycler(root);
     const contactGlitches = setupContactGlitches(root);
     if (typeof window !== 'undefined') {
-      window.NiaevSite = { ...exportsObject, contactGlitches };
+      window.NiaevSite = { ...exportsObject, contactGlitches, identityCycler };
     }
   }
 }());
