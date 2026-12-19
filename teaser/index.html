@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-vhs="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#212529">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="niaev.github.io">
+  <title>niaev — teaser</title>
+  <link rel="icon" href="../public/img/terminal.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../public/css/site.css">
+  <link rel="stylesheet" href="../public/css/holograms.css">
+  <link rel="stylesheet" href="../public/css/teaser.css">
+  <script src="../public/js/holograms.js" defer></script>
+  <script src="../public/js/teaser.js" defer></script>
+</head>
+<body class="teaser-page">
+  <div id="teaser-crt" class="teaser-crt">
+    <main class="teaser-main" aria-live="polite">
+      <div id="teaser-item" class="teaser-item" data-phase="init">
+        <div id="teaser-tile" class="holo-skill-tile teaser-tile" aria-hidden="true">
+          <canvas
+            id="teaser-canvas"
+            class="holo-canvas"
+            data-hologram="jequitiba"
+            data-base="off"
+            data-scale="1.95"
+            width="78"
+            height="78"
+          ></canvas>
+        </div>
+        <div id="teaser-terminal" class="teaser-terminal">
+          <span id="teaser-text" class="teaser-text"></span><span id="teaser-cursor" class="teaser-cursor" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div id="teaser-outro" class="teaser-outro" hidden>
+        <span class="teaser-outro-line"><span id="teaser-outro-text" class="teaser-text"></span><span id="teaser-outro-cursor" class="teaser-cursor" aria-hidden="true"></span></span>
+      </div>
+    </main>
+    <div id="teaser-flash" class="teaser-tv-flash" aria-hidden="true"></div>
+  </div>
+  <div id="teaser-dot" class="teaser-tv-dot" aria-hidden="true"></div>
+
+  <noscript>
+    <p class="teaser-noscript">niaev.github.io</p>
+  </noscript>
+</body>
+</html>

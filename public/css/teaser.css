@@ -1,0 +1,485 @@
+/* Teaser Page — Skill-tile inspired 3D hologram choreography + CRT TV power-off.
+   Shares palette, typography, and VHS tokens from public/css/site.css and public/css/holograms.css. */
+
+html:has(body.teaser-page) {
+  background: #000000;
+  overflow: hidden;
+}
+
+body.teaser-page {
+  min-height: 100dvh;
+  background: #000000;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+/* Fullscreen CRT viewport wrapper that collapses during old TV turn-off */
+.teaser-crt {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  background:
+    radial-gradient(ellipse 68% 64% at 50% 50%, #1d2831 0%, var(--bg) 68%, #181d22 100%);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transform-origin: center center;
+  will-change: transform, filter, opacity;
+}
+
+.teaser-main {
+  position: relative;
+  width: min(88vw, 660px);
+  min-height: 120px;
+  display: grid;
+  place-items: center;
+}
+
+/* Single div grid modeled directly after .skills.skills-holo > div */
+.teaser-item {
+  --tile-center-x: 0px;
+  position: relative;
+  width: 100%;
+  min-height: 86px;
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  column-gap: 18px;
+  align-items: center;
+}
+
+/* Lateral steel-blue vertical bar — starts as a single vertically centralized point */
+.teaser-item::before {
+  content: "";
+  grid-column: 2;
+  grid-row: 1;
+  align-self: stretch;
+  justify-self: start;
+  width: 2px;
+  background: #5482a1;
+  pointer-events: none;
+  transform-origin: center center;
+  transform: scaleY(0);
+  opacity: 0;
+  transition:
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease,
+    background-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.teaser-item.line-open::before {
+  transform: scaleY(1);
+  opacity: 1;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(139, 204, 244, .45);
+}
+
+/* 3D Hologram square — starts centralized in the grid at a single point */
+.teaser-tile {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  cursor: default;
+  pointer-events: none;
+  transform-origin: center center;
+  transform: translateX(var(--tile-center-x)) scale(0);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms ease 280ms,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+/* Keep the tile unscaled while hidden during init so the 3D canvas measures its true size */
+.teaser-item[data-phase="init"] .teaser-tile {
+  transform: translateX(var(--tile-center-x)) scale(1);
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+
+.teaser-item[data-phase="ready"] .teaser-tile {
+  transform: translateX(var(--tile-center-x)) scale(0);
+  opacity: 0;
+  visibility: visible;
+  transition: none;
+}
+
+.teaser-tile:hover,
+.teaser-tile:active {
+  transform: translateX(var(--tile-center-x)) scale(1);
+}
+
+.teaser-item.tile-expanded .teaser-tile {
+  transform: translateX(var(--tile-center-x)) scale(1);
+  opacity: 1;
+  transition:
+    transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.teaser-item.tile-left .teaser-tile {
+  transform: translateX(0) scale(1);
+  opacity: 1;
+  transition:
+    transform 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.teaser-item.tile-left .teaser-tile:hover,
+.teaser-item.tile-left .teaser-tile:active {
+  transform: translateX(0) scale(1);
+}
+
+/* Static snow overlay inside the hologram square during glitch swaps */
+.teaser-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 2;
+  background:
+    linear-gradient(transparent 18%, #182734e0 22%, #bde4ffbf 25%, transparent 48%),
+    url(../img/snow.svg);
+}
+
+/* Vertically centralized terminal text beside the ::before blue line */
+.teaser-terminal {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  padding: 6px 0 6px 20px;
+  font: 500 clamp(1.05rem, 2.3vw, 1.38rem)/1.45 var(--mono);
+  letter-spacing: -.015em;
+  color: var(--text);
+  min-height: 1.45em;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.teaser-item.terminal-visible .teaser-terminal {
+  opacity: 1;
+}
+
+.teaser-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Shift+End highlight state right before instant delete */
+.teaser-text.is-selected {
+  background: #255a82;
+  color: #ffffff;
+  box-shadow: 0 0 0 1px #4b8db8aa;
+}
+
+/* Flashing terminal cursor prompt matching hero h1::after & header .brand span */
+.teaser-cursor {
+  display: inline-block;
+  width: 0.46em;
+  height: 0.13em;
+  margin-left: 0.12em;
+  vertical-align: -0.06em;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(139, 204, 244, .55);
+}
+
+.teaser-cursor.is-hidden {
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+/* Outro centralized domain text */
+.teaser-outro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font: 500 clamp(1.65rem, 4.4vw, 2.85rem)/1.15 var(--mono);
+  letter-spacing: -.045em;
+  color: var(--text);
+  text-shadow: -2.4px -.3px #42dbffbf, 2.4px .3px #ff5342a8, 0 0 14px #7fcaff4a;
+}
+
+.teaser-outro .teaser-cursor {
+  width: 0.42em;
+  height: 0.12em;
+  margin-left: 0.09em;
+  vertical-align: -0.06em;
+}
+
+.teaser-noscript {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 500 1.6rem/1.2 var(--mono);
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* Old TV turn-off phosphor flash & center collapse dot */
+.teaser-tv-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #e8f7ff;
+  opacity: 0;
+  z-index: 15;
+}
+
+.teaser-tv-dot {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+  z-index: 30;
+  opacity: 0;
+  background: radial-gradient(circle, #ffffff 0%, #c8eeff 45%, rgba(139, 204, 244, 0) 75%);
+  box-shadow: 0 0 24px 10px rgba(210, 242, 255, .9), 0 0 60px 22px rgba(139, 204, 244, .55);
+}
+
+/* Power-off blank state: hide VHS fixed overlays too so the screen is completely blank */
+html.tv-blank[data-vhs="on"] body.teaser-page::before,
+html.tv-blank[data-vhs="on"] body.teaser-page::after {
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+html.tv-blank .teaser-crt {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .teaser-cursor {
+    animation: cursor 1.3s steps(1) infinite;
+  }
+
+  /* Glitch burst across the entire item (tile + ::before bar + terminal text) */
+  .teaser-item.is-glitching {
+    animation: teaser-item-glitch 340ms steps(2) both;
+  }
+
+  .teaser-item.is-glitching::before {
+    animation: skill-bar-glitch 340ms steps(2) both;
+  }
+
+  .teaser-item.is-glitching .teaser-tile {
+    animation: teaser-tile-glitch 340ms steps(2) both;
+  }
+
+  .teaser-item.is-glitching .teaser-tile::before {
+    animation: holo-stage-snow 340ms steps(6) both;
+  }
+
+  .teaser-item.is-glitching .teaser-terminal {
+    animation: holo-dialog-text-glitch 320ms steps(2) both;
+  }
+
+  /* Tape-seek / cipher-decode shimmer & shutdown glitch on outro domain text */
+  .teaser-outro.is-decoding .teaser-outro-line {
+    animation: teaser-outro-decode 220ms steps(2) infinite;
+  }
+
+  .teaser-outro.is-glitching .teaser-outro-line {
+    animation: teaser-outro-shutdown-glitch 260ms steps(2) infinite;
+  }
+
+  @keyframes teaser-outro-decode {
+    0% {
+      transform: translate(-1.5px, 0) skewX(-2.5deg);
+      text-shadow: -3.5px 0 #42dbff, 3.5px 0 #ff4f42, 0 0 16px #7fcaff66;
+    }
+    50% {
+      transform: translate(1.5px, -.5px) skewX(2.5deg);
+      text-shadow: 3.5px 0 #42dbff, -3.5px 0 #ff4f42, 0 0 14px #7fcaff55;
+      opacity: .88;
+    }
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  @keyframes teaser-outro-shutdown-glitch {
+    0% {
+      transform: translate(-4px, 0) skewX(-7deg);
+      text-shadow: -5px 0 #42dbff, 5px 0 #ff3b30, 0 0 18px #9adfff88;
+      filter: contrast(1.45) brightness(1.22);
+    }
+    35% {
+      transform: translate(5px, -1px) skewX(8deg);
+      text-shadow: 5px 0 #42dbff, -5px 0 #ff3b30, 0 0 14px #9adfff66;
+      opacity: .76;
+    }
+    70% {
+      transform: translate(-3px, 1px) skewX(-5deg);
+      text-shadow: -4px .5px #69ddff, 4px -.5px #ff5e4d;
+      filter: contrast(1.6) brightness(1.3);
+    }
+    100% {
+      transform: translate(2px, 0) skewX(3deg);
+      opacity: .9;
+    }
+  }
+
+  /* Old CRT TV power-off collapse */
+  .teaser-crt.is-powering-off {
+    animation: tv-turn-off 460ms cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards;
+  }
+
+  .teaser-crt.is-powering-off .teaser-tv-flash {
+    animation: tv-flash 460ms ease-out forwards;
+  }
+
+  .teaser-tv-dot.is-fading {
+    animation: tv-dot-fade 420ms ease-out forwards;
+  }
+
+  @keyframes teaser-item-glitch {
+    0% {
+      transform: translate(-3px, 0) skewX(-3deg);
+      filter: contrast(1.35) brightness(1.18);
+    }
+    30% {
+      transform: translate(4px, -1px) skewX(5deg);
+      filter: contrast(1.55) saturate(1.35);
+      opacity: .84;
+    }
+    60% {
+      transform: translate(-4px, 1px) skewX(-6deg);
+      filter: contrast(1.45) brightness(1.22);
+      opacity: .76;
+    }
+    85% {
+      transform: translate(2px, 0) skewX(2deg);
+      opacity: .92;
+    }
+    100% {
+      transform: none;
+      filter: none;
+      opacity: 1;
+    }
+  }
+
+  @keyframes teaser-tile-glitch {
+    0% {
+      box-shadow:
+        -4px 0 0 #42dbffaa,
+        4px 0 0 #ff3b30aa,
+        inset 0 0 0 3px #18222a,
+        inset 0 0 0 4px #6eb5de99;
+      border-color: var(--accent);
+    }
+    40% {
+      box-shadow:
+        5px 0 0 #42dbffbb,
+        -5px 0 0 #ff3b30bb,
+        inset 0 0 0 3px #18222a,
+        inset 0 0 0 4px #ff5e4d99;
+      clip-path: inset(6% 0 8% 0);
+    }
+    75% {
+      box-shadow:
+        -3px 0 0 #42dbff88,
+        3px 0 0 #ff3b3088,
+        inset 0 0 0 3px #18222a,
+        inset 0 0 0 4px #6eb5de99;
+      clip-path: inset(2% 0 3% 0);
+    }
+    100% {
+      clip-path: none;
+    }
+  }
+
+  @keyframes tv-turn-off {
+    0% {
+      transform: scaleX(1) scaleY(1);
+      filter: brightness(1);
+      opacity: 1;
+    }
+    36% {
+      transform: scaleX(1.06) scaleY(0.008);
+      filter: brightness(2.8) saturate(0.4);
+      opacity: 1;
+    }
+    72% {
+      transform: scaleX(0.014) scaleY(0.006);
+      filter: brightness(4.5) saturate(0.2);
+      opacity: 1;
+    }
+    100% {
+      transform: scaleX(0) scaleY(0);
+      filter: brightness(5);
+      opacity: 0;
+    }
+  }
+
+  @keyframes tv-flash {
+    0% { opacity: 0 }
+    24% { opacity: .45 }
+    46% { opacity: .95 }
+    78% { opacity: 1 }
+    100% { opacity: 0 }
+  }
+
+  @keyframes tv-dot-fade {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.2);
+    }
+    20% {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.25);
+    }
+    55% {
+      opacity: .72;
+      transform: translate(-50%, -50%) scale(0.65);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teaser-crt.is-powering-off {
+    opacity: 0;
+    transition: opacity 320ms ease;
+  }
+}
+
+@media (max-width: 740px) {
+  .teaser-main {
+    width: min(92vw, 520px);
+  }
+  .teaser-item {
+    grid-template-columns: 74px minmax(0, 1fr);
+    column-gap: 14px;
+    min-height: 74px;
+  }
+  .teaser-tile {
+    width: 74px;
+    height: 74px;
+  }
+  .teaser-terminal {
+    padding-left: 16px;
+    font-size: clamp(0.95rem, 3.8vw, 1.12rem);
+  }
+}
