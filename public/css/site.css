@@ -843,7 +843,7 @@ dialog .more { margin-top: 22px; width: fit-content }
   .actions { margin-top: 24px }
   .button { padding-inline: 16px; gap: 9px; min-height: 45px }
   .section-head { margin-bottom: 22px; gap: 12px }
-  h2 { font-size: clamp(1.22rem, 5.4vw, 1.75rem) }
+  h2 { font-size: clamp(1.58rem, 6.4vw, 1.95rem) }
   .more { font-size: .8rem; gap: 5px }
   .cards, #archive .cards, .skills, .upcoming { grid-template-columns: 1fr; gap: 20px }
   .upcoming { margin-top: 20px; gap: 12px }

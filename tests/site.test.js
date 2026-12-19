@@ -195,3 +195,20 @@ test('IDENTITY_NAMES cycles niaev -> tiag0nes -> Tiago Andrade and wires both he
     assert.match(html, /<a class="brand"[^>]*>[\s\S]*?<span class="identity-text" data-identity-text aria-hidden="true">niaev<\/span><span class="brand-cursor" aria-hidden="true">_<\/span><\/a>/);
   }
 });
+
+test('mobile CSS scales section titles above card headings and compacts the radio tuner view', () => {
+  const siteCss = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'site.css'), 'utf8');
+  const expCss = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'experience.css'), 'utf8');
+
+  // Mobile h2 should have a clear minimum floor well above h3 (1.18rem)
+  const mobileSiteBlock = siteCss.slice(siteCss.indexOf('@media (max-width: 740px)'));
+  const h2Match = mobileSiteBlock.match(/h2\s*\{\s*font-size:\s*clamp\(([0-9.]+)rem/);
+  assert.ok(h2Match, 'Expected mobile h2 clamp rule');
+  assert.ok(Number(h2Match[1]) >= 1.5, `Expected mobile h2 min >= 1.5rem, got ${h2Match[1]}rem`);
+
+  // Mobile radio view compacts knob, frequency track, and big year readout
+  const mobileExpBlock = expCss.slice(expCss.indexOf('@media (max-width: 780px)'));
+  assert.match(mobileExpBlock, /\.tuner-knob\s*\{[^}]*height:\s*60px/);
+  assert.match(mobileExpBlock, /\.freq-track\s*\{[^}]*height:\s*48px/);
+  assert.match(mobileExpBlock, /\.tuner-year-big\s*\{[^}]*font-size:\s*clamp\(/);
+});
