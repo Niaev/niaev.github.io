@@ -445,15 +445,28 @@
     <a href="#home">Back to top <svg class="up" aria-hidden="true"><use href="#arrow"/></svg></a>
   </footer>
 
+  <dialog class="code-preview" id="y-preview" aria-labelledby="y-preview-title" aria-describedby="y-preview-instructions">
+    <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
+    <h2 id="y-preview-title">Y Code</h2>
+    <p id="y-preview-instructions"></p>
+    <iframe title="Y Code writer" data-src="https://ycode.tiag0nes.com/embed/" width="640" height="430"></iframe>
+  </dialog>
+
+  <dialog class="code-preview" id="t-preview" aria-labelledby="t-preview-title" aria-describedby="t-preview-instructions">
+    <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
+    <h2 id="t-preview-title">T Code</h2>
+    <p id="t-preview-instructions"></p>
+    <iframe title="T Code writer" data-src="https://tcode.tiag0nes.com/embed/" width="640" height="430"></iframe>
+  </dialog>
+
   <dialog id="code-dialog" aria-labelledby="dialog-title" aria-describedby="instructions">
     <form method="dialog"><button aria-label="Close">×</button></form>
     <h2 id="dialog-title">Y Code</h2>
     <p id="instructions"></p>
     <div id="sheet"><svg aria-hidden="true"></svg></div>
     <button class="button primary" id="reveal">Reveal message</button>
-    <label>Write a message
-      <input id="message" maxlength="24" autocomplete="off" spellcheck="false" aria-describedby="hint">
-      <small id="hint"></small>
+    <label hidden>Message
+      <input id="message" readonly>
     </label>
     <a class="more" target="_blank" rel="noopener noreferrer">Read the alphabet <svg aria-hidden="true"><use href="#external"/></svg></a>
   </dialog>

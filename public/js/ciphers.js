@@ -44,12 +44,9 @@
 
   const Y_CODE = Object.freeze({
     title: 'Y Code',
-    example: 'niaev',
     secret: 'Christ saves',
     instructions: 'Start at the circle. Follow each stem to the next square, skipping symbols you’ve already read.',
-    hint: 'Up to 24 letters (A–Z, a–z), digits and spaces.',
     alphabet: 'https://github.com/Niaev/y-code/blob/master/SPECIFICATION.md#alphabet',
-    clean: cleanYCode,
     start: '<circle r="14" stroke-width="0.8"/>',
     glyph: yGlyph
   });
@@ -89,12 +86,9 @@
 
   const T_CODE = Object.freeze({
     title: 'T Code',
-    example: 't code is fun',
     secret: 'from dust to the moon.',
     instructions: 'Start at the boxed symbol. The bar points to the next square. Skip any symbols you’ve already read.',
-    hint: 'Up to 24 letters (a–z), spaces and periods. Letters are converted to lowercase.',
     alphabet: 'https://github.com/Niaev/t-code#alphabet',
-    clean: cleanTCode,
     start: '<rect x="-15" y="-15" width="30" height="30" stroke-width="2"/>',
     glyph: tGlyph
   });
