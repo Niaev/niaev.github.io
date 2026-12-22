@@ -49,47 +49,43 @@
     });
   }
 
-  function setupVisualDialog(dialog) {
+  function setupCodePreview(trigger, dialog, code) {
+    const frame = dialog.querySelector('iframe');
+    dialog.querySelector('p').textContent = code.instructions;
+    trigger.hidden = false;
+    trigger.addEventListener('click', () => {
+      if (!frame.hasAttribute('src')) frame.src = frame.dataset.src;
+      dialog.showModal();
+    });
+  }
+
+  function setupVisualSecretDialog(dialog) {
     const sheet = dialog.querySelector('svg');
     const input = dialog.querySelector('input');
     const reveal = dialog.querySelector('#reveal');
     const title = dialog.querySelector('h2');
     const instructions = dialog.querySelector('#instructions');
-    const hint = dialog.querySelector('#hint');
     const more = dialog.querySelector('a');
-    let activeCode = Y_CODE;
 
-    function draw(message) {
-      const { viewBox, markup } = renderVisualCode(message, activeCode);
-      sheet.setAttribute('viewBox', viewBox);
-      // Only numeric coordinates and fixed SVG primitives reach the markup.
-      sheet.innerHTML = markup;
-    }
-
-    bindCleanedInput(input, () => activeCode.clean, () => draw(input.value));
     reveal.addEventListener('click', () => {
       reveal.hidden = true;
       input.parentElement.hidden = false;
       input.select();
     });
 
-    return function openDemo(code, secret = false, achievementId = '') {
-      activeCode = code;
+    return function openSecret(code, achievementId) {
       title.textContent = code.title;
       instructions.textContent = code.instructions;
-      hint.textContent = code.hint;
       more.href = code.alphabet;
-      input.parentElement.hidden = secret;
-      reveal.hidden = !secret;
-      input.value = secret ? code.secret : code.example;
-      draw(input.value);
+      input.parentElement.hidden = true;
+      reveal.hidden = false;
+      input.value = code.secret;
+      const { viewBox, markup } = renderVisualCode(code.secret, code);
+      sheet.setAttribute('viewBox', viewBox);
+      sheet.innerHTML = markup;
       dialog.showModal();
-      if (secret) {
-        reveal.focus();
-        if (achievementId) emitSecretFound(achievementId);
-      } else {
-        input.select();
-      }
+      reveal.focus();
+      emitSecretFound(achievementId);
     };
   }
 
@@ -197,20 +193,19 @@
   const cry2Dialog = document.querySelector('#cry2-dialog');
   if (!dialog?.showModal || !cry2Dialog?.showModal) return;
 
-  const openDemo = setupVisualDialog(dialog);
+  const openSecret = setupVisualSecretDialog(dialog);
   const openCry2 = setupCry2Dialog(cry2Dialog);
-  const tryY = document.querySelector('#try-y');
-  const tryT = document.querySelector('#try-t');
   const tryCry2 = document.querySelector('#try-cry2');
   const beacon = document.querySelector('#beacon');
   const moon = document.querySelector('#moon');
   const deadDrop = document.querySelector('#dead-drop');
 
-  tryY.hidden = tryT.hidden = tryCry2.hidden = beacon.hidden = moon.hidden = deadDrop.hidden = false;
-  tryY.addEventListener('click', () => openDemo(Y_CODE));
-  tryT.addEventListener('click', () => openDemo(T_CODE));
+  setupCodePreview(document.querySelector('#try-y'), document.querySelector('#y-preview'), Y_CODE);
+  setupCodePreview(document.querySelector('#try-t'), document.querySelector('#t-preview'), T_CODE);
+
+  tryCry2.hidden = beacon.hidden = moon.hidden = deadDrop.hidden = false;
   tryCry2.addEventListener('click', () => openCry2(false));
-  beacon.addEventListener('click', () => openDemo(Y_CODE, true, 'antenna-signal'));
-  moon.addEventListener('click', () => openDemo(T_CODE, true, 'moon-signal'));
+  beacon.addEventListener('click', () => openSecret(Y_CODE, 'antenna-signal'));
+  moon.addEventListener('click', () => openSecret(T_CODE, 'moon-signal'));
   deadDrop.addEventListener('click', () => openCry2(true));
 }());

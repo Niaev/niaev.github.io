@@ -733,6 +733,16 @@ dialog form { float: right }
 dialog form button { font-size: 2rem; width: 36px; line-height: 1 }
 dialog p { color: var(--soft); margin-block: 1em }
 dialog label { display: block; margin-top: 14px }
+.code-preview {
+  width: min(94vw, 720px);
+  padding: clamp(12px, 4vw, 36px);
+}
+.code-preview iframe {
+  display: block;
+  width: 100%;
+  height: min(430px, 65dvh);
+  border: 0;
+}
 #sheet {
   display: grid;
   place-items: center;
